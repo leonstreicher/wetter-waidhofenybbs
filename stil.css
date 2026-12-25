@@ -1,0 +1,45 @@
+:root{--nebel:#eef3f2;--himmel:#d6e4e4;--tinte:#14282b;--grau:#4c6164;--ybbs:#1d5a55;--linie:#c4d2d1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nebel);color:var(--tinte);font:1.0625rem/1.6 Seravek,"Gill Sans Nova",Ubuntu,Calibri,"Segoe UI",sans-serif}
+.breit{max-width:66rem;margin:0 auto;padding:0 1.25rem}
+a{color:var(--ybbs);text-underline-offset:.18em}
+a:focus-visible{outline:3px solid #c9791a;outline-offset:3px}
+header{background:var(--himmel)}
+.oben{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;justify-content:space-between;align-items:baseline;padding-top:1.1rem;padding-bottom:1.1rem}
+.marke{font-size:1.35rem;font-weight:700;color:var(--tinte);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+nav a{color:var(--tinte)}
+.land{position:relative;height:19rem;overflow:hidden}
+.land svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.werte{position:relative;height:100%}
+.wert{position:absolute;margin:0;left:1.25rem;right:1.25rem}
+.wert strong{display:block;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.tal{bottom:1rem;color:#fff}
+.tal strong{font-size:clamp(2.6rem,8vw,4.2rem);margin-bottom:.4rem}
+.berg{top:.25rem}
+.berg strong{font-size:1.7rem;margin-bottom:.2rem}
+.land::after{content:"";position:absolute;inset:auto 0 0;height:11rem;background:linear-gradient(transparent,#1d5a55 45%,#164743);z-index:0}
+.werte{z-index:1}
+main.breit{padding-top:2.5rem;padding-bottom:4rem}
+.spalten{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:3.5rem}
+article{max-width:40rem}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem);line-height:1.15;margin:0 0 1.25rem;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.3;margin:2rem 0 .4rem}
+article p{margin:0 0 1rem}
+.datum{color:var(--grau);margin:0 0 .4rem!important}
+aside h2{font-size:1.05rem;margin:0 0 .3rem}
+aside section{border-top:2px solid var(--ybbs);padding:.8rem 0 1.6rem}
+aside p{margin:0;color:var(--grau)}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px solid var(--linie)}
+dt{color:var(--grau)}
+dd{margin:0;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.weitere{margin-top:2.5rem}
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:grid;grid-template-columns:11rem 1fr;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--linie)}
+.liste time{color:var(--grau)}
+footer{border-top:1px solid var(--linie);font-size:.95rem;padding:1rem 0 2rem}
+footer .breit{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 2rem}
+footer p{margin:.4rem 0}
+footer p:last-child a{margin-right:1.2rem}
+@media(max-width:46rem){.spalten{grid-template-columns:1fr;gap:1.5rem}.liste li{grid-template-columns:1fr;gap:0}.land{height:16rem}main.breit{padding-top:1.75rem}}
