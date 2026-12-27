@@ -17,9 +17,11 @@
     titel: "Föhnig und mild, am Abend Regen"
     ---
 
-    Dein Text.
+    ## Wetter heute
 
-    ## Morgen
+    ...
+
+    ## Wetter morgen
 
     ...
 
@@ -29,7 +31,7 @@ Mit `uhrzeit: "6:15"` im Kopf steht beim Beitrag, wann du ihn geschrieben hast.
 
 ## Warnungen
 
-Amtliche Warnungen für Waidhofen holt die Seite bei jedem Neubau (etwa alle 30 Minuten). Neue Warnungen können also mit Verzögerung erscheinen.
+Messwerte und amtliche Warnungen lädt `live.js` direkt beim Öffnen der Startseite und danach alle 10 Minuten.
 
 ## Symbol und Vorschau
 
@@ -68,6 +70,6 @@ Ereignisse stehen in `erinnerungen.yml` und erscheinen jedes Jahr am passenden T
 
 ## Gut zu wissen
 
-- Die Messwerte werden etwa alle 30 Minuten neu geholt, GitHub startet das manchmal verspätet.
+- GitHub baut die Seite automatisch nur alle paar Stunden neu. Die Messwerte sind trotzdem aktuell, weil sie der Browser selbst holt.
 - Ohne Änderung im Repository schaltet GitHub den Zeitplan nach 60 Tagen ab. Ein neuer Beitrag genügt, damit das nicht passiert.
 - Am eigenen Computer testen: `pip install -r requirements.txt`, dann `python bauen.py`. Das Ergebnis liegt in `fertig/`.

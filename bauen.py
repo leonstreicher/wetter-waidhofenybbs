@@ -118,6 +118,15 @@ def lies(pfad):
     return yaml.safe_load(m[1]) or {}, m[2]
 
 
+def gliedern(text):
+    """Einheitliche Überschriften: Wetter heute, Wetter morgen, Die Tage danach."""
+    for alt, neu in (("heute", "Wetter heute"), ("morgen", "Wetter morgen"), ("(?:die )?tage danach", "Die Tage danach")):
+        text = re.sub(rf"^##\s*(?:(?:das )?wetter )?{alt}\s*:?\s*$", f"## {neu}", text, flags=re.I | re.M)
+    if text.strip() and not re.search(r"^## Wetter heute$", text, re.M):
+        text = f"## Wetter heute\n\n{text.lstrip()}"
+    return text
+
+
 def beitraege():
     liste = []
     for p in (ORT / "beitraege").glob("*.md"):
@@ -130,7 +139,7 @@ def beitraege():
         slug = re.sub(r"[^a-z0-9-]", "-", p.stem.lower())
         liste.append(dict(kopf, tag=date.fromisoformat(m[1]), datei=f"{slug}.html", stamm=p.stem,
                           titel=kopf.get("titel") or datum(date.fromisoformat(m[1])),
-                          html=markdown.markdown(text)))
+                          html=markdown.markdown(gliedern(text))))
     return sorted(liste, key=lambda b: (b["tag"], b["datei"]), reverse=True)
 
 
@@ -204,16 +213,18 @@ ALTER_JS = """(function(){var t=document.getElementById("mz");if(t&&Date.now()-n
 
 
 def tal_html(tal, zeit):
-    return f'<p class="wert tal"><strong>{tal}</strong><span>Station Waidhofen, {K["hoehe_tal"]} m<br>{zeit}</span></p>'
+    return f'<p class="wert tal"><strong id="temperatur">{tal}</strong><span>Station Waidhofen, {K["hoehe_tal"]} m<br><span id="messzeit">{zeit}</span></span></p>'
 
 
-def datenschutz_webcam(text):
-    """Ergänzt die Datenschutzerklärung, wenn die Webcam eingeschaltet ist."""
+def datenschutz(text):
+    """Nennt in der Datenschutzerklärung die Server, von denen die Startseite Daten lädt."""
     text = text.replace(", zählt keine Besuche und lädt keine Inhalte von anderen Servern nach.",
-                        " und zählt keine Besuche. Von einem anderen Server wird nur das Webcam-Bild geladen.")
-    hinweis = ("**Webcam:** Das Bild auf der Startseite kommt direkt vom Server der Stadt Waidhofen a/d Ybbs. "
-               "Dabei wird deine IP-Adresse dorthin übertragen. Rechtsgrundlage ist das berechtigte Interesse, "
-               "das aktuelle Wetter zu zeigen (Art. 6 Abs. 1 lit. f DSGVO).\n\n")
+                        " und zählt keine Besuche.")
+    grund = ("Dabei wird deine IP-Adresse dorthin übertragen. Rechtsgrundlage ist das berechtigte Interesse, "
+             "das aktuelle Wetter zu zeigen (Art. 6 Abs. 1 lit. f DSGVO).\n\n")
+    hinweis = ("**Messwerte und Warnungen:** Die Startseite lädt sie direkt von den Servern der GeoSphere Austria. " + grund)
+    if K.get("webcam"):
+        hinweis += "**Webcam:** Das Bild auf der Startseite kommt direkt vom Server der Stadt Waidhofen a/d Ybbs. " + grund
     return text.replace("**E-Mail:**", hinweis + "**E-Mail:**", 1) if "**E-Mail:**" in text else text + "\n\n" + hinweis
 
 
@@ -256,7 +267,7 @@ def messwerte(l):
         return ""
     z = []
     if l["tmin"] is not None:
-        z.append(("Tiefst- und Höchstwert", f"{zahl(l['tmin'])} / {zahl(l['tmax'])} °C"))
+        z += [("Tiefstwert", f"{zahl(l['tmin'])} °C"), ("Höchstwert", f"{zahl(l['tmax'])} °C")]
     if l["rr"] is not None:
         z.append(("Niederschlag", f"{zahl(l['rr'])} mm"))
     links = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in z)
@@ -265,7 +276,7 @@ def messwerte(l):
     if l["ffx"] is not None: j.append(("Windspitze", f"{zahl(l['ffx'] * 3.6, 0)} km/h"))
     if l["p"] is not None: j.append(("Luftdruck auf Meereshöhe", f"{zahl(l['p'], 0)} hPa"))
     jetzt = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in j)
-    return (f"<section><h2>Letzte Messung</h2><dl>{jetzt}</dl></section>"
+    return (f"<section><h2>Letzte Messung ({l["zeit"].astimezone(WIEN):%H:%M} Uhr)</h2><dl>{jetzt}</dl></section>"
             + (f"<section><h2>Letzte 24 Stunden</h2><dl>{links}</dl></section>" if links else ""))
 
 
@@ -278,7 +289,7 @@ def damals(tag, werte):
     w = werte.get(alt.isoformat())
     if not w or w["tlmax"] is None or w["tlmin"] is None:
         return ""
-    z = [("Höchstwert", f"{zahl(w['tlmax'])} °C"), ("Tiefstwert", f"{zahl(w['tlmin'])} °C")]
+    z = [("Tiefstwert", f"{zahl(w['tlmin'])} °C"), ("Höchstwert", f"{zahl(w['tlmax'])} °C")]
     rr = w["rr"]
     if rr is not None and rr >= 0:
         z.append(("Niederschlag", f"{zahl(rr)} mm"))
@@ -316,7 +327,7 @@ def main():
     heute = JETZT.astimezone(WIEN).date()
     werte = frueher([heute] + [b["tag"] for b in bs])
     neu = bs[0] if bs else None
-    seite = messwerte(l) + damals(neu["tag"] if neu else heute, werte)
+    seite = f'<div id="messwerte">{messwerte(l)}</div>' + damals(neu["tag"] if neu else heute, werte)
     if neu:
         inhalt = artikel(neu, seite)
         if bs[1:]:
@@ -332,7 +343,9 @@ def main():
         schreib(b["datei"], rahmen(b["titel"], artikel(b, damals(b["tag"], werte)), kopf, b["datei"],
                                    f'Vorhersage vom {datum(b["tag"])}', teilbild(b["datei"][:-5], b["foto"] or titelbild)))
     bild = (neu and neu["foto"]) or titelbild
-    schreib("index.html", rahmen(None, inhalt, warnbalken(warnungen()) + buehne(l, neu, bild), "",
+    if (ORT / "live.js").exists():
+        inhalt += f'<script src="live.js" data-station="{esc(K.get("station_live", "11071"))}"></script>'
+    schreib("index.html", rahmen(None, inhalt, f'<div id="warnungen">{warnbalken(warnungen())}</div>' + buehne(l, neu, bild), "",
                                  neu and neu["titel"], teilbild("start", bild)))
     arch = "".join(f"<h2>{MONATE[m - 1]} {j}</h2>" + liste([b for b in bs if (b["tag"].year, b["tag"].month) == (j, m)])
                    for j, m in sorted({(b["tag"].year, b["tag"].month) for b in bs}, reverse=True))
@@ -344,11 +357,11 @@ def main():
         for k in ("name", "wohnort"):
             text = text.replace("{%s}" % k, str(K[k]))
         text = text.replace("{email}", K["email"] or "E-Mail-Adresse fehlt noch")
-        if p.stem == "datenschutz" and K.get("webcam"):
-            text = datenschutz_webcam(text)
+        if p.stem == "datenschutz":
+            text = datenschutz(text)
         schreib(f"{p.stem}.html", rahmen(kopf["titel"], f'<article><h1>{esc(kopf["titel"])}</h1>{markdown.markdown(text)}</article>'))
     schreib("feed.xml", feed(bs))
-    for n in ("stil.css", "symbol.png", "teilen.png"):
+    for n in ("stil.css", "live.js", "symbol.png", "teilen.png"):
         if (ORT / n).exists():
             shutil.copy(ORT / n, ZIEL)
     print(f"Fertig: {len(bs)} Beiträge, Livewerte {'ja' if l else 'nein'}, Klimatage {len(werte)}")
