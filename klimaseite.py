@@ -124,7 +124,7 @@ def seite(tage=()):
     stand = f' {jahr} zählt bis {warm[-1][0].day}. {MONL[warm[-1][0].month - 1]}.' if heuer else ""
     w = {a: t for a, t, _ in Z}
     rek = "".join(f"<div><dt>{a}</dt><dd>{b}<small>{c}</small></dd></div>" for a, b, c in d["rekorde"])
-    return f"""<article class="klima"><h1>Klima in Waidhofen</h1>
+    return f"""<article class="klima"><h1>Klima in Waidhofen an der Ybbs</h1>
 <p class="gross">Waidhofen ist wärmer geworden: In den 1960er-Jahren hatte es im Schnitt {z(w[1960])} °C, seit 2020 sind es {z(w[2020])} °C.</p>
 <h2>Durchschnittstemperatur pro Jahrzehnt</h2>
 <p class="hinweis">in °C, über Tag, Nacht und alle Jahreszeiten</p>{jahrzehnte(Z, temp)}
