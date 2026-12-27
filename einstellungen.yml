@@ -1,16 +1,17 @@
 # Hier stellst du die Seite ein. Nach dem Speichern baut sie sich selbst neu.
-titel: Wetter in Waidhofen
+titel: Wetter in Waidhofen an der Ybbs
 untertitel: Die tägliche Vorhersage für Waidhofen an der Ybbs
 name: Leon Streicher
 wohnort: Waidhofen an der Ybbs
-email: ""                  # für Impressum und Datenschutz unbedingt eintragen
+email: "HIER-DEINE-ADRESSE"
 
-station_live: "11071"      # GeoSphere TAWES, Waidhofen/Ybbs, 384 m
-station_klima: "101"       # GeoSphere Klimadaten, Waidhofen an der Ybbs
+webcam: true             
+
+station_live: "11071"      # GeoSphere TAWES: aktuelle Werte
+station_klima: "101"       # GeoSphere Klimadaten: "Vor 50 Jahren"
 hoehe_tal: 384
 jahre_zurueck: 50
 
-# In den alten Klimadaten steht beim Niederschlag oft -1. Vermutlich heisst das
-# "kein Niederschlag", das ist aber noch nicht bestaetigt. Solange hier false
-# steht, bleibt der Niederschlag an diesen Tagen weg.
-minus_eins_ist_trocken: false
+# true: -1 in den alten Klimadaten wird als "Niederschlag: keiner" angezeigt.
+# false: der Niederschlag bleibt an diesen Tagen weg.
+minus_eins_ist_trocken: true
