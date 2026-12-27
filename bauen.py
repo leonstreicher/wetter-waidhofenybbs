@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import markdown, yaml
+import symbole
 
 ORT = Path(__file__).parent
 ZIEL = ORT / "fertig"
@@ -13,6 +14,7 @@ WARN_SEITE = "https://warnungen.zamg.at"
 WARN_ORT = dict(lat=47.96, lon=14.774, lang="de")  # Stadtgebiet Waidhofen an der Ybbs
 WARN_ART = {1: "Wind", 2: "Regen", 3: "Schnee", 4: "Glatteis", 5: "Gewitter", 6: "Hitze", 7: "Kälte"}
 WARN_STUFE = {1: "Gelb", 2: "Orange", 3: "Rot"}
+KLIMALINK = '<a href="klima.html">Klima</a>' if (ORT / "klimaseite.py").exists() else ""
 BASIS = os.environ.get("SEITEN_URL", "").rstrip("/")
 WIEN = ZoneInfo("Europe/Vienna")
 JETZT = datetime.now(timezone.utc)
@@ -111,6 +113,18 @@ def frueher(tage):
     return erg
 
 
+def laufendes_jahr(heute):
+    """Tageswerte des laufenden Jahres für die Klimaseite, in den ersten zwei Wochen noch das alte Jahr."""
+    j = (heute - timedelta(days=16)).year
+    try:
+        t, w = hole("station/historical/klima-v2-1d", parameters="tl_mittel,tlmax,tlmin,rr",
+                    station_ids=K["station_klima"], start=f"{j}-01-01", end=min(heute, date(j, 12, 31)).isoformat())
+        return [(date.fromisoformat(z[:10]), w["tl_mittel"][n], w["tlmax"][n], w["tlmin"][n], w["rr"][n]) for n, z in enumerate(t)]
+    except Exception as e:
+        print(f"::warning::Werte für {j} fehlen auf der Klimaseite: {e}")
+        return []
+
+
 def lies(pfad):
     m = re.match(r"---\s*\n(.*?)\n---\s*\n?(.*)", pfad.read_text("utf-8-sig").replace("\r\n", "\n"), re.S)
     if not m:
@@ -127,6 +141,14 @@ def gliedern(text):
     return text
 
 
+def mit_tagen(h, tag):
+    """Hängt an die Überschriften das Datum. Das Skript macht daraus im Browser heute oder morgen."""
+    for n, name in enumerate(("Wetter heute", "Wetter morgen")):
+        d = tag + timedelta(days=n)
+        h = h.replace(f"<h2>{name}</h2>", f'<h2 data-tag="{d}">Wetter am {TAGE[d.weekday()]}</h2>')
+    return h
+
+
 def beitraege():
     liste = []
     for p in (ORT / "beitraege").glob("*.md"):
@@ -139,7 +161,7 @@ def beitraege():
         slug = re.sub(r"[^a-z0-9-]", "-", p.stem.lower())
         liste.append(dict(kopf, tag=date.fromisoformat(m[1]), datei=f"{slug}.html", stamm=p.stem,
                           titel=kopf.get("titel") or datum(date.fromisoformat(m[1])),
-                          html=markdown.markdown(gliedern(text))))
+                          html=mit_tagen(markdown.markdown(gliedern(text)), date.fromisoformat(m[1]))))
     return sorted(liste, key=lambda b: (b["tag"], b["datei"]), reverse=True)
 
 
@@ -181,10 +203,10 @@ def rahmen(titel, inhalt, kopf="", datei="", text=None, bild=None):
 <link rel="stylesheet" href="stil.css"><link rel="alternate" type="application/atom+xml" href="feed.xml" title="{esc(K['titel'])}">
 </head><body>
 <header><div class="breit oben"><a class="marke" href="index.html">{esc(K['titel'])}</a>
-<nav><a href="archiv.html">Archiv</a><a href="ueber.html">Über</a><a href="https://warnungen.zamg.at">Amtliche Warnungen</a></nav></div>{kopf}</header>
+<nav>{KLIMALINK}<a href="archiv.html">Archiv</a><a href="ueber.html">Über</a><a href="https://warnungen.zamg.at">Amtliche Warnungen</a></nav></div>{kopf}</header>
 <main class="breit">{inhalt}</main>
 <footer><div class="breit"><p>Messwerte und Warnungen: <a href="https://data.hub.geosphere.at">GeoSphere Austria</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet</p>
-<p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">Feed</a></p></div></footer>
+<p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">RSS</a></p></div></footer>
 </body></html>"""
 
 
@@ -304,9 +326,18 @@ def liste(bs):
         f'<li><time datetime="{b["tag"]}">{datum(b["tag"], False)}</time><a href="{b["datei"]}">{esc(b["titel"])}</a></li>' for b in bs) + "</ul>"
 
 
-def artikel(b, seite, h="h1"):
-    return (f'<div class="spalten"><article><p class="datum">{datum(b["tag"])}{schreibzeit(b.get("uhrzeit"))}</p><{h}>{esc(b["titel"])}</{h}>{b["html"]}{weisst_du_noch(b["tag"])}</article>'
-            f"<aside>{seite}</aside></div>")
+TAGE_JS = """<script>(function(){var f=function(n){return new Date(Date.now()+n*864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Vienna"})},h=f(0),m=f(1);
+document.querySelectorAll("[data-tag]").forEach(function(e){var t=e.dataset.tag,w=e.textContent.replace("Wetter am ","");if(t===h)e.textContent="Wetter heute, "+w;if(t===m)e.textContent="Wetter morgen, "+w});
+document.querySelectorAll("[data-kurz]").forEach(function(e){if(e.dataset.kurz===h)e.textContent="Heute"});
+document.querySelectorAll("[data-alt]").forEach(function(e){e.hidden=e.dataset.alt>=h})})()</script>"""
+
+
+def artikel(b, seite, h="h1", start=False):
+    alt = (f'<p class="alt" data-alt="{b["tag"]}" hidden>Diese Vorhersage ist vom {datum(b["tag"], False)}. '
+           f'Für heute gibt es noch keine neue.</p>') if start else ""
+    return (f'<div class="spalten"><article>{alt}<p class="datum">{datum(b["tag"])}{schreibzeit(b.get("uhrzeit"))}</p><{h}>{esc(b["titel"])}</{h}>'
+            f'{symbole.uebersicht(b.get("uebersicht"), b["tag"])}{b["html"]}{weisst_du_noch(b["tag"])}</article>'
+            f"<aside>{seite}</aside></div>{TAGE_JS}")
 
 
 def feed(bs):
@@ -329,7 +360,7 @@ def main():
     neu = bs[0] if bs else None
     seite = f'<div id="messwerte">{messwerte(l)}</div>' + damals(neu["tag"] if neu else heute, werte)
     if neu:
-        inhalt = artikel(neu, seite)
+        inhalt = artikel(neu, seite, start=True)
         if bs[1:]:
             inhalt += f"<section class='weitere'><h2>Frühere Beiträge</h2>{liste(bs[1:8])}</section>"
     else:
@@ -360,6 +391,10 @@ def main():
         if p.stem == "datenschutz":
             text = datenschutz(text)
         schreib(f"{p.stem}.html", rahmen(kopf["titel"], f'<article><h1>{esc(kopf["titel"])}</h1>{markdown.markdown(text)}</article>'))
+    if KLIMALINK:
+        import klimaseite
+        schreib("klima.html", rahmen("Klima", klimaseite.seite(laufendes_jahr(heute)), datei="klima.html",
+                                     text="Wie sich das Klima in Waidhofen an der Ybbs verändert hat"))
     schreib("feed.xml", feed(bs))
     for n in ("stil.css", "live.js", "symbol.png", "teilen.png"):
         if (ORT / n).exists():

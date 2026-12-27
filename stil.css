@@ -60,3 +60,57 @@ footer .breit{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 2r
 footer p{margin:.4rem 0}
 footer p:last-child a{margin-right:1.2rem}
 @media(max-width:46rem){.spalten{grid-template-columns:1fr;gap:1.5rem}.liste li{grid-template-columns:1fr;gap:0}.mitfoto{height:22rem}.webcam>.breit{grid-template-columns:1fr}main.breit{padding-top:1.75rem}}
+.klima{max-width:44rem}
+.klima .gross{font-size:1.25rem;line-height:1.5}
+.dia svg{display:block;width:100%;height:auto;overflow:visible}
+.dia text{font-size:13px;fill:var(--grau)}
+.dia .marke-t{fill:var(--tinte);font-weight:600;font-size:14px}
+.gitter{stroke:var(--linie)}
+.dia polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.m-alt{stroke:#1f7fb0}
+.treffer{fill:transparent;outline:none}
+.treffer:hover,.treffer:focus{fill:rgba(20,40,43,.1)}
+.dia .wert-info{min-height:1.6em;margin:.1rem 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.legende{display:flex;gap:1.5rem;margin:.3rem 0 .5rem!important}
+.legende i,.hinweis i{display:inline-block;width:1.4rem;height:3px;vertical-align:middle;margin-right:.5rem;background:#1f7fb0}
+.legende .l-neu{background:#c2571a}
+.hinweis{font-size:.95rem;color:var(--grau)}
+.rekorde small{display:block;font-weight:400;font-size:.95rem;color:var(--grau);text-align:right}
+@media(max-width:46rem){.dia text{font-size:20px}.dia .marke-t{font-size:20px}}
+.rekorde dd{text-align:right}
+.klima h3{font-size:1.05rem;margin:1.6rem 0 .3rem}
+.klima>h2{margin-top:3rem}
+.klima>h1+h2{margin-top:0}
+.heuer{stroke:#c2571a}
+.dia .heuer{stroke-width:2.5}
+.punkt{fill:#c2571a;stroke:var(--nebel);stroke-width:2}
+.m-frueh{stroke:#7d8f91}
+.legende{flex-wrap:wrap;gap:.2rem 1.5rem!important}
+.legende .l-frueh{background:#7d8f91}
+.null{stroke:var(--grau)}
+.kurz{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border:solid var(--linie);border-width:1px 0}
+.kurz li{padding:.75rem .5rem;text-align:center;min-width:0}
+.kurz li+li{border-left:1px solid var(--linie)}
+.kurz strong{display:block;overflow-wrap:anywhere}
+.kurz svg{width:3.4rem;height:3.4rem;display:block;margin:.15rem auto}
+.grad{color:var(--grau);font-variant-numeric:tabular-nums;font-size:1.1rem}
+.grad b{color:var(--tinte);margin-left:.4rem}
+.weg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.s-wolke{fill:#8fa3a6}
+.s-sonne{fill:#e8a317;stroke:#e8a317;stroke-width:2.6;stroke-linecap:round}
+.s-regen,.s-nebel{fill:none;stroke:#1f7fb0;stroke-width:2.8;stroke-linecap:round}
+.s-nebel{stroke:#8fa3a6}
+.s-schnee{fill:#1f7fb0}
+.s-blitz{fill:#d98a00}
+.alt{background:#fbeecb;padding:.6rem .9rem;margin:0 0 1.25rem!important}
+.saeule{fill:#4f8a83}
+.saeule.jetzt{fill:#c2571a}
+.paar{margin:1.4rem 0 1.8rem}
+.klima .paar h3{margin:0 0 .4rem}
+.paar small{font-weight:400;color:var(--grau);font-size:1rem;margin-left:.4rem}
+.paar div{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 2.6rem;align-items:center;gap:.6rem;line-height:1.7}
+.paar i{display:block;height:1rem;border-radius:0 4px 4px 0;min-width:3px}
+.paar b{text-align:right;font-variant-numeric:tabular-nums}
+.b-frueh{background:#7d8f91}
+.b-neu{background:#1f7fb0}
+.b-jetzt{background:#c2571a}

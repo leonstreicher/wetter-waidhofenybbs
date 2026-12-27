@@ -29,6 +29,17 @@ Mit der Zeile `entwurf: true` im Kopf bleibt ein Beitrag unsichtbar. Den Beispie
 
 Mit `uhrzeit: "6:15"` im Kopf steht beim Beitrag, wann du ihn geschrieben hast.
 
+Die Kurzübersicht für bis zu drei Tage kommt auch in den Kopf, erste Zeile ist der Tag des Beitrags. Reihenfolge: Symbol, Tiefstwert, Höchstwert.
+
+    uebersicht:
+      - wolkig, 2, 8
+      - regen, 1, 5
+      - schnee, -2, 1
+
+Symbole: sonnig, heiter, wolkig, nebel, regen, schauer, gewitter, schnee, schneeregen.
+
+Schreib als Überschriften `## Wetter heute` und `## Wetter morgen`. Die Seite ergänzt den Wochentag und passt „heute“ und „morgen“ an, wenn der Beitrag älter wird.
+
 ## Warnungen
 
 Messwerte und amtliche Warnungen lädt `live.js` direkt beim Öffnen der Startseite und danach alle 10 Minuten.
@@ -36,6 +47,12 @@ Messwerte und amtliche Warnungen lädt `live.js` direkt beim Öffnen der Startse
 ## Symbol und Vorschau
 
 `symbol.png` ist das Zeichen im Browser-Tab. `teilen.png` erscheint beim Teilen des Links, wenn es kein Foto gibt.
+
+## Klimaseite
+
+Die Werte des laufenden Jahres holt die Seite selbst. Vergleichswerte und Jahresliste stehen in `klima.json`, dort kommt einmal im Jahr das abgelaufene Jahr dazu.
+
+So wurde gerechnet: Die Station stand bis 1988 auf 365 m, bis 2004 am Hang auf 421 m und steht heute auf 384 m. Am Hang war es rund 1 Grad kühler. Die Temperaturen von August 1989 bis 2006 sind deshalb nach dem Vergleich mit Kremsmünster und Wien angepasst (Klimamittel 1991–2020: 10,3 °C, ohne Anpassung 9,9 °C). Bei Lücken zählt für jeden Kalendertag das Mittel der vorhandenen Jahre. Der Wert von 39,3 °C am 5. Juli 1950 ist fraglich (Kremsmünster 33,3 °C, Wien 34,8 °C) und gilt nicht als Rekord.
 
 ## Fotos
 
