@@ -1,0 +1,19 @@
+# "Weißt du noch?": erscheint automatisch am Ende des Beitrags, jedes Jahr am selben Tag.
+# Neuer Eintrag: Block kopieren, Datum (Jahr-Monat-Tag) und Text ändern.
+# "quelle" ist freiwillig und erscheint als Link.
+
+- datum: 2007-01-18
+  text: Der Orkan Kyrill zieht in der Nacht über Niederösterreich. Auch im Mostviertel haben die Feuerwehren viel zu tun.
+  quelle: https://www.noe.gv.at/noe/64881_19-Jaenner-2007-09-16-Sturmschaeden-in-NOe-vor-allem-.html
+
+- datum: 2007-04-27
+  text: In Waidhofen wird die Landesausstellung „Feuer & Erde“ eröffnet. Das Rothschildschloss wurde dafür umgebaut.
+  quelle: https://www.noe.gv.at/noe/66420_27-April-2007-16-58-NOe-Landesausstellung-2007-eroeff.html
+
+- datum: 2024-09-15
+  text: Die Ybbs führt Hochwasser, und ganz Niederösterreich wird zum Katastrophengebiet erklärt.
+  quelle: https://orf.at/stories/3369596/
+
+- datum: 2023-12-23
+  text: Ein Sturm wirft im Mostviertel einen Baum auf die Bahnstrecke, ein Zug fährt dagegen. Die Feuerwehr Waidhofen räumt das Hindernis weg.
+  quelle: https://orf.at/stories/3343769/

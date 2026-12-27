@@ -8,11 +8,20 @@ import markdown, yaml
 ORT = Path(__file__).parent
 ZIEL = ORT / "fertig"
 API = os.environ.get("GEOSPHERE_API", "https://dataset.api.hub.geosphere.at/v1")
+WARN_API = os.environ.get("WARN_API", "https://warnungen.zamg.at/wsapp/api")
+WARN_SEITE = "https://warnungen.zamg.at"
+WARN_ORT = dict(lat=47.96, lon=14.774, lang="de")  # Stadtgebiet Waidhofen an der Ybbs
+WARN_ART = {1: "Wind", 2: "Regen", 3: "Schnee", 4: "Glatteis", 5: "Gewitter", 6: "Hitze", 7: "Kälte"}
+WARN_STUFE = {1: "Gelb", 2: "Orange", 3: "Rot"}
+BASIS = os.environ.get("SEITEN_URL", "").rstrip("/")
 WIEN = ZoneInfo("Europe/Vienna")
 JETZT = datetime.now(timezone.utc)
 TAGE = "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag".split()
 MONATE = "Jänner Februar März April Mai Juni Juli August September Oktober November Dezember".split()
 K = yaml.safe_load((ORT / "einstellungen.yml").read_text("utf-8"))
+FOTOARTEN = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
+WEBCAM = "https://webcam.waidhofen.at/stadtturm/current.jpg"  # Webcam der Stadt, Blick vom Stadtturm
+WEBCAM_SEITE = "https://www.waidhofen.at/webcam"
 esc = lambda s: html.escape(str(s))
 
 
@@ -38,8 +47,8 @@ def hole(pfad, **param):
 def live():
     """Letzter Messwert und 24-Stunden-Werte. Bei Problemen None, die Seite baut trotzdem."""
     try:
-        t, w = hole("station/historical/tawes-v1-10min", parameters="TL,RF,RR,FFX,P",
-                    station_ids=K["station_live"],
+        t, w = hole("station/historical/tawes-v1-10min", parameters="TL,RF,RR,FFX,PRED",
+                    station_ids=K.get("station_live", "11071"),
                     start=f"{JETZT - timedelta(hours=24):%Y-%m-%dT%H:%M}", end=f"{JETZT:%Y-%m-%dT%H:%M}")
         i = max(n for n, v in enumerate(w["tl"]) if v is not None)
         zeit = datetime.fromisoformat(t[i])
@@ -48,11 +57,44 @@ def live():
         tl = [v for v in w["tl"] if v is not None]
         rr = [v for v in w["rr"] if v is not None and v >= 0]
         voll = lambda x: len(x) >= 130  # mindestens 90 % von 144 Werten
-        return dict(zeit=zeit, tl=w["tl"][i], rf=w["rf"][i], ffx=w["ffx"][i], p=w["p"][i],
+        return dict(zeit=zeit, tl=w["tl"][i], rf=w["rf"][i], ffx=w["ffx"][i], p=w["pred"][i],
                     tmin=min(tl) if voll(tl) else None, tmax=max(tl) if voll(tl) else None,
                     rr=sum(rr) if voll(rr) else None)
     except Exception as e:
         print(f"::warning::Livewerte fehlen: {e}")
+
+
+def warnungen():
+    """Amtliche Warnungen der GeoSphere Austria. Klappt der Abruf nicht, sagt die Seite das auch."""
+    try:
+        with urllib.request.urlopen(f"{WARN_API}/getWarningsForCoords?{urllib.parse.urlencode(WARN_ORT)}", timeout=30) as r:
+            d = json.load(r)
+        liste = []
+        for w in d["properties"]["warnings"]:
+            p = w["properties"]
+            info = p.get("rawinfo") or {}
+            zeit = lambda roh, text: (datetime.fromtimestamp(int(roh), timezone.utc) if roh is not None
+                                      else datetime.strptime(text, "%d.%m.%Y %H:%M").replace(tzinfo=WIEN))
+            liste.append(dict(stufe=int(p["warnstufeid"]), art=WARN_ART.get(int(p["warntypid"]), "Wetter"),
+                              von=zeit(info.get("start"), p.get("begin")), bis=zeit(info.get("end"), p.get("end"))))
+        liste = [w for w in liste if w["bis"] > JETZT]
+        return sorted(liste, key=lambda w: (-w["stufe"], w["von"]))
+    except Exception as e:
+        print(f"::warning::Amtliche Warnungen fehlen: {e}")
+        return None
+
+
+def warnbalken(ws):
+    link = f'<a href="{WARN_SEITE}">Details bei GeoSphere Austria</a>'
+    if ws is None:
+        return (f'<div class="warnung unklar"><p class="breit">Die amtlichen Warnungen konnten gerade nicht geladen werden. '
+                f'<a href="{WARN_SEITE}">Direkt bei GeoSphere Austria nachsehen</a></p></div>')
+    wann = lambda t: f"{TAGE[t.weekday()]}, {t.day}. {t.month}., {t:%H:%M} Uhr"
+    return "".join(
+        f'<div class="warnung stufe{w["stufe"]}" data-bis="{int(w["bis"].timestamp())}"><p class="breit">'
+        f'<strong>Amtliche Warnung vor {w["art"]}, Stufe {WARN_STUFE.get(w["stufe"], w["stufe"])}</strong> '
+        f'{wann(w["von"].astimezone(WIEN))} bis {wann(w["bis"].astimezone(WIEN))}. {link}</p></div>' for w in ws) + (
+        '<script>document.querySelectorAll("[data-bis]").forEach(function(e){if(Date.now()/1000>+e.dataset.bis)e.remove()})</script>' if ws else "")
 
 
 def frueher(tage):
@@ -86,42 +128,127 @@ def beitraege():
         if kopf.get("entwurf"):
             continue
         slug = re.sub(r"[^a-z0-9-]", "-", p.stem.lower())
-        liste.append(dict(kopf, tag=date.fromisoformat(m[1]), datei=f"{slug}.html",
+        liste.append(dict(kopf, tag=date.fromisoformat(m[1]), datei=f"{slug}.html", stamm=p.stem,
                           titel=kopf.get("titel") or datum(date.fromisoformat(m[1])),
                           html=markdown.markdown(text)))
     return sorted(liste, key=lambda b: (b["tag"], b["datei"]), reverse=True)
 
 
-def rahmen(titel, inhalt, kopf=""):
+def teilbild(name, quelle):
+    """Vorschaubild fürs Teilen: das Foto im Format 1200 x 630, sonst das Standardbild."""
+    if quelle:
+        from PIL import Image, ImageOps
+        with Image.open(ZIEL / quelle) as b:
+            ImageOps.fit(b, (1200, 630)).save(ZIEL / f"teilen-{name}.jpg", quality=80)
+        return f"teilen-{name}.jpg"
+    return "teilen.png" if (ORT / "teilen.png").exists() else None
+
+
+def schreibzeit(u):
+    """Uhrzeit aus dem Kopf des Beitrags. YAML liest 6:15 ohne Anführungszeichen als Zahl 375."""
+    if u is None or u == "":
+        return ""
+    return f", geschrieben um {u // 60}:{u % 60:02d} Uhr" if isinstance(u, int) else f", geschrieben um {esc(u)} Uhr"
+
+
+def rahmen(titel, inhalt, kopf="", datei="", text=None, bild=None):
     voll = K["titel"] if titel is None else f"{titel} – {K['titel']}"
+    text = text or K["untertitel"]
+    og = [("og:type", "website"), ("og:site_name", K["titel"]), ("og:locale", "de_AT"),
+          ("og:title", titel or K["titel"]), ("og:description", text)]
+    if BASIS:
+        og.append(("og:url", f"{BASIS}/{datei}"))
+        if bild:
+            og += [("og:image", f"{BASIS}/{bild}"), ("og:image:width", "1200"), ("og:image:height", "630")]
+    meta = "".join(f'<meta property="{a}" content="{esc(b)}">' for a, b in og)
+    if BASIS and bild:
+        meta += '<meta name="twitter:card" content="summary_large_image">'
+    if (ORT / "symbol.png").exists():
+        meta += '<link rel="icon" type="image/png" href="symbol.png"><link rel="apple-touch-icon" href="symbol.png">'
     return f"""<!DOCTYPE html>
 <html lang="de-AT"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(voll)}</title><meta name="description" content="{esc(K['untertitel'])}">
+<title>{esc(voll)}</title><meta name="description" content="{esc(text)}">{meta}
 <link rel="stylesheet" href="stil.css"><link rel="alternate" type="application/atom+xml" href="feed.xml" title="{esc(K['titel'])}">
 </head><body>
 <header><div class="breit oben"><a class="marke" href="index.html">{esc(K['titel'])}</a>
 <nav><a href="archiv.html">Archiv</a><a href="ueber.html">Über</a><a href="https://warnungen.zamg.at">Amtliche Warnungen</a></nav></div>{kopf}</header>
 <main class="breit">{inhalt}</main>
-<footer><div class="breit"><p>Messwerte: <a href="https://data.hub.geosphere.at">GeoSphere Austria</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet</p>
+<footer><div class="breit"><p>Messwerte und Warnungen: <a href="https://data.hub.geosphere.at">GeoSphere Austria</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet</p>
 <p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">Feed</a></p></div></footer>
 </body></html>"""
 
 
-def landschaft(l, b):
-    tal = f"{zahl(l['tl'])} °C" if l else "kein Messwert"
+def foto(quellen, name):
+    """Verkleinert das erste vorhandene Foto und entfernt dabei alle Metadaten (auch den Ort)."""
+    q = next((p for ort, stamm in quellen for p in sorted(ort.glob("*"))
+              if p.stem.lower() == stamm.lower() and p.suffix.lower() in FOTOARTEN), None)
+    if not q:
+        return None
+    try:
+        from PIL import Image, ImageOps
+        import pillow_heif
+        pillow_heif.register_heif_opener()
+        with Image.open(q) as roh:
+            bild = ImageOps.exif_transpose(roh).convert("RGB")
+        bild.thumbnail((2000, 2000))
+        sauber = Image.new("RGB", bild.size)
+        sauber.paste(bild)
+        sauber.save(ZIEL / f"{name}.jpg", quality=82, progressive=True)
+        return f"{name}.jpg"
+    except Exception as e:
+        print(f"::warning::Foto {q.name} konnte nicht verwendet werden: {e}")
+
+
+ALTER_JS = """(function(){var t=document.getElementById("mz");if(t&&Date.now()-new Date(t.dateTime)>108e5)t.textContent="Messwert ist älter als drei Stunden"})();"""
+
+
+def tal_html(tal, zeit):
+    return f'<p class="wert tal"><strong>{tal}</strong><span>Station Waidhofen, {K["hoehe_tal"]} m<br>{zeit}</span></p>'
+
+
+def datenschutz_webcam(text):
+    """Ergänzt die Datenschutzerklärung, wenn die Webcam eingeschaltet ist."""
+    text = text.replace(", zählt keine Besuche und lädt keine Inhalte von anderen Servern nach.",
+                        " und zählt keine Besuche. Von einem anderen Server wird nur das Webcam-Bild geladen.")
+    hinweis = ("**Webcam:** Das Bild auf der Startseite kommt direkt vom Server der Stadt Waidhofen a/d Ybbs. "
+               "Dabei wird deine IP-Adresse dorthin übertragen. Rechtsgrundlage ist das berechtigte Interesse, "
+               "das aktuelle Wetter zu zeigen (Art. 6 Abs. 1 lit. f DSGVO).\n\n")
+    return text.replace("**E-Mail:**", hinweis + "**E-Mail:**", 1) if "**E-Mail:**" in text else text + "\n\n" + hinweis
+
+
+def buehne(l, b, bild):
+    tal = f"{zahl(l['tl'])} °C" if l else "Kein Messwert"
     zeit = (f'<time id="mz" datetime="{l["zeit"].isoformat()}">gemessen um {l["zeit"].astimezone(WIEN):%H:%M} Uhr</time>'
             if l else "Station derzeit nicht erreichbar")
-    berg = ""
-    if b and b.get("berg_temperatur") is not None:
-        berg = (f'<p class="wert berg"><strong>{zahl(float(b["berg_temperatur"]), 0)} °C</strong>'
-                f'<span>am Berg, {esc(b.get("berg_hoehe", ""))} m, beim Beitrag vom {b["tag"].day}. {b["tag"].month}.</span></p>')
-    return f"""<div class="land"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path fill="#a9c3c1" d="M0 150 120 95 230 130 350 60 470 120 560 85 700 140 830 50 960 115 1080 70 1200 125V300H0Z"/>
-<path fill="#5f918c" d="M0 205C120 150 210 150 320 195S520 235 620 215 800 130 930 145 1110 200 1200 170V300H0Z"/>
-<path fill="#1d5a55" d="M0 250C150 205 260 235 400 262S700 280 820 255 1060 205 1200 235V300H0Z"/></svg>
-<div class="breit werte">{berg}<p class="wert tal"><strong>{tal}</strong><span>im Tal, {K['hoehe_tal']} m, {zeit}</span></p></div></div>
-<script>(function(){{var t=document.getElementById("mz");if(t&&Date.now()-new Date(t.dateTime)>108e5)t.textContent="Messwert ist älter als drei Stunden"}})()</script>"""
+    text = esc((b or {}).get("foto_text") or "")
+    img = f'<img src="{bild}" alt="{text}">' if bild else ""
+    if K.get("webcam"):
+        # Faellt die Webcam aus, erscheint stattdessen das Foto (oder nur die Farbflaeche).
+        ersatz = f"this.onerror=null;this.src='{bild}'" if bild else "this.closest('figure').remove()"
+        return f"""<div class="buehne webcam"><div class="breit"><figure>
+<img id="cam" src="{WEBCAM}" width="1920" height="1080" alt="Aktueller Blick vom Stadtturm über Waidhofen an der Ybbs" onerror="{ersatz}">
+<figcaption>Blick vom Stadtturm. Webcam: <a href="{WEBCAM_SEITE}">Stadt Waidhofen a/d Ybbs</a></figcaption></figure>
+<div class="werte">{tal_html(tal, zeit)}</div></div></div>
+<script>{ALTER_JS}
+(function(){{function neu(){{var c=document.getElementById("cam");if(c&&!document.hidden&&c.src.indexOf("{WEBCAM}")===0)c.src="{WEBCAM}?t="+Math.floor(Date.now()/3e5)}}neu();setInterval(neu,3e5);document.addEventListener("visibilitychange",neu)}})()</script>"""
+    return f"""<div class="buehne{' mitfoto' if bild else ''}">{img}
+<div class="breit werte">{tal_html(tal, zeit)}</div></div>
+<script>{ALTER_JS}</script>"""
+
+
+def weisst_du_noch(tag):
+    pfad = ORT / "erinnerungen.yml"
+    alle = (yaml.safe_load(pfad.read_text("utf-8")) or []) if pfad.exists() else []
+    teile = []
+    for e in sorted(alle, key=lambda e: str(e["datum"])):
+        d = date.fromisoformat(str(e["datum"]))
+        if (d.month, d.day) != (tag.month, tag.day) or d.year >= tag.year:
+            continue
+        n = tag.year - d.year
+        q = f' <a href="{esc(e["quelle"])}">Quelle</a>' if e.get("quelle") else ""
+        teile.append(f'<p><strong>Vor {"einem Jahr" if n == 1 else f"{n} Jahren"}, {d.year}:</strong> {esc(e["text"])}{q}</p>')
+    return f'<section class="noch"><h2>Weißt du noch?</h2>{"".join(teile)}</section>' if teile else ""
 
 
 def messwerte(l):
@@ -136,7 +263,7 @@ def messwerte(l):
     j = []
     if l["rf"] is not None: j.append(("Luftfeuchte", f"{zahl(l['rf'], 0)} %"))
     if l["ffx"] is not None: j.append(("Windspitze", f"{zahl(l['ffx'] * 3.6, 0)} km/h"))
-    if l["p"] is not None: j.append(("Luftdruck an der Station", f"{zahl(l['p'], 0)} hPa"))
+    if l["p"] is not None: j.append(("Luftdruck auf Meereshöhe", f"{zahl(l['p'], 0)} hPa"))
     jetzt = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in j)
     return (f"<section><h2>Letzte Messung</h2><dl>{jetzt}</dl></section>"
             + (f"<section><h2>Letzte 24 Stunden</h2><dl>{links}</dl></section>" if links else ""))
@@ -167,12 +294,12 @@ def liste(bs):
 
 
 def artikel(b, seite, h="h1"):
-    return (f'<div class="spalten"><article><p class="datum">{datum(b["tag"])}</p><{h}>{esc(b["titel"])}</{h}>{b["html"]}</article>'
+    return (f'<div class="spalten"><article><p class="datum">{datum(b["tag"])}{schreibzeit(b.get("uhrzeit"))}</p><{h}>{esc(b["titel"])}</{h}>{b["html"]}{weisst_du_noch(b["tag"])}</article>'
             f"<aside>{seite}</aside></div>")
 
 
 def feed(bs):
-    url = os.environ.get("SEITEN_URL", "").rstrip("/")
+    url = BASIS
     zeit = lambda d: datetime(d.year, d.month, d.day, 6, tzinfo=WIEN).isoformat()
     e = "".join(f'<entry><title>{esc(b["titel"])}</title><id>{url}/{b["datei"]}</id><link href="{url}/{b["datei"]}"/>'
                 f'<updated>{zeit(b["tag"])}</updated><content type="html">{esc(b["html"])}</content></entry>' for b in bs[:15])
@@ -196,9 +323,17 @@ def main():
             inhalt += f"<section class='weitere'><h2>Frühere Beiträge</h2>{liste(bs[1:8])}</section>"
     else:
         inhalt = f"<h1>Bald geht es los</h1>{seite}"
-    schreib("index.html", rahmen(None, inhalt, landschaft(l, neu)))
+    titelbild = foto([(ORT, "titelbild"), (ORT / "beitraege", "titelbild")], "titelbild")
     for b in bs:
-        schreib(b["datei"], rahmen(b["titel"], artikel(b, damals(b["tag"], werte))))
+        b["foto"] = foto([(ORT / "beitraege", b["stamm"])], b["datei"][:-5])
+        kopf = ""
+        if b["foto"]:
+            kopf = f'<div class="nurfoto"><img src="{b["foto"]}" alt="{esc(b.get("foto_text") or "")}"></div>'
+        schreib(b["datei"], rahmen(b["titel"], artikel(b, damals(b["tag"], werte)), kopf, b["datei"],
+                                   f'Vorhersage vom {datum(b["tag"])}', teilbild(b["datei"][:-5], b["foto"] or titelbild)))
+    bild = (neu and neu["foto"]) or titelbild
+    schreib("index.html", rahmen(None, inhalt, warnbalken(warnungen()) + buehne(l, neu, bild), "",
+                                 neu and neu["titel"], teilbild("start", bild)))
     arch = "".join(f"<h2>{MONATE[m - 1]} {j}</h2>" + liste([b for b in bs if (b["tag"].year, b["tag"].month) == (j, m)])
                    for j, m in sorted({(b["tag"].year, b["tag"].month) for b in bs}, reverse=True))
     schreib("archiv.html", rahmen("Archiv", f"<h1>Archiv</h1>{arch}"))
@@ -209,9 +344,13 @@ def main():
         for k in ("name", "wohnort"):
             text = text.replace("{%s}" % k, str(K[k]))
         text = text.replace("{email}", K["email"] or "E-Mail-Adresse fehlt noch")
+        if p.stem == "datenschutz" and K.get("webcam"):
+            text = datenschutz_webcam(text)
         schreib(f"{p.stem}.html", rahmen(kopf["titel"], f'<article><h1>{esc(kopf["titel"])}</h1>{markdown.markdown(text)}</article>'))
     schreib("feed.xml", feed(bs))
-    shutil.copy(ORT / "stil.css", ZIEL)
+    for n in ("stil.css", "symbol.png", "teilen.png"):
+        if (ORT / n).exists():
+            shutil.copy(ORT / n, ZIEL)
     print(f"Fertig: {len(bs)} Beiträge, Livewerte {'ja' if l else 'nein'}, Klimatage {len(werte)}")
 
 

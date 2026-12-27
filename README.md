@@ -1,4 +1,4 @@
-# Wetter in Waidhofen
+# Wetter in Waidhofen an der Ybbs
 
 ## Online stellen (einmalig)
 
@@ -15,17 +15,40 @@
 
     ---
     titel: "Föhnig und mild, am Abend Regen"
-    berg_hoehe: 1100
-    berg_temperatur: 4
     ---
 
     Dein Text.
 
-    ## Heute
+    ## Morgen
 
     ...
 
-Bergtemperatur leer lassen, wenn du keine hast. Mit der Zeile `entwurf: true` im Kopf bleibt ein Beitrag unsichtbar. Den Beispielbeitrag vor dem Start löschen.
+Mit der Zeile `entwurf: true` im Kopf bleibt ein Beitrag unsichtbar. Den Beispielbeitrag vor dem Start löschen.
+
+Mit `uhrzeit: "6:15"` im Kopf steht beim Beitrag, wann du ihn geschrieben hast.
+
+## Warnungen
+
+Amtliche Warnungen für Waidhofen holt die Seite bei jedem Neubau (etwa alle 30 Minuten). Neue Warnungen können also mit Verzögerung erscheinen.
+
+## Symbol und Vorschau
+
+`symbol.png` ist das Zeichen im Browser-Tab. `teilen.png` erscheint beim Teilen des Links, wenn es kein Foto gibt.
+
+## Fotos
+
+- **Titelbild:** Foto `titelbild.jpg` nennen und im Hauptverzeichnis hochladen.
+- **Foto zu einem Beitrag:** wie den Beitrag nennen, z. B. `2026-12-27.jpg`, und im Ordner `beitraege` hochladen.
+
+Die Website zeigt eine verkleinerte Kopie ohne Metadaten. Das Original im Repository ist aber öffentlich, samt Aufnahmeort. Vor dem Hochladen den Standort entfernen.
+
+## Webcam
+
+Mit der Zeile `webcam: true` in `einstellungen.yml` zeigt die Startseite die Webcam der Stadt vom Stadtturm. Vorher die Stadt um Erlaubnis fragen. Fällt die Webcam aus, erscheint das Titelbild. Die Datenschutzerklärung wird automatisch ergänzt.
+
+## Weißt du noch?
+
+Ereignisse stehen in `erinnerungen.yml` und erscheinen jedes Jahr am passenden Tag am Ende des Beitrags.
 
 ## Eigene Domain verbinden
 
@@ -47,4 +70,4 @@ Bergtemperatur leer lassen, wenn du keine hast. Mit der Zeile `entwurf: true` im
 
 - Die Messwerte werden etwa alle 30 Minuten neu geholt, GitHub startet das manchmal verspätet.
 - Ohne Änderung im Repository schaltet GitHub den Zeitplan nach 60 Tagen ab. Ein neuer Beitrag genügt, damit das nicht passiert.
-- Am eigenen Computer testen: `pip install markdown pyyaml`, dann `python bauen.py`. Das Ergebnis liegt in `fertig/`.
+- Am eigenen Computer testen: `pip install -r requirements.txt`, dann `python bauen.py`. Das Ergebnis liegt in `fertig/`.

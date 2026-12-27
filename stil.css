@@ -1,4 +1,4 @@
-:root{--nebel:#eef3f2;--himmel:#d6e4e4;--tinte:#14282b;--grau:#4c6164;--ybbs:#1d5a55;--linie:#c4d2d1}
+:root{--nebel:#eef3f2;--himmel:#d6e4e4;--tinte:#14282b;--grau:#4c6164;--ybbs:#19504b;--linie:#c4d2d1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--nebel);color:var(--tinte);font:1.0625rem/1.6 Seravek,"Gill Sans Nova",Ubuntu,Calibri,"Segoe UI",sans-serif}
 .breit{max-width:66rem;margin:0 auto;padding:0 1.25rem}
@@ -9,17 +9,33 @@ header{background:var(--himmel)}
 .marke{font-size:1.35rem;font-weight:700;color:var(--tinte);text-decoration:none}
 nav{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
 nav a{color:var(--tinte)}
-.land{position:relative;height:19rem;overflow:hidden}
-.land svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.werte{position:relative;height:100%}
-.wert{position:absolute;margin:0;left:1.25rem;right:1.25rem}
+.warnung{padding:.7rem 0;color:#1a1a1a;border-bottom:1px solid rgba(0,0,0,.2)}
+.warnung p{margin:0 auto}
+.warnung a{color:inherit}
+.stufe1{background:#ffd93b}
+.stufe2{background:#ff9f2e}
+.stufe3{background:#b3161c;color:#fff}
+.unklar{background:#e3e6e6}
+.buehne{position:relative;background:#19504b;color:#fff}
+.buehne img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mitfoto{height:min(34rem,68vh);min-height:20rem}
+.mitfoto::after{content:"";position:absolute;inset:auto 0 0;height:16rem;background:linear-gradient(transparent,rgba(8,24,26,.55) 45%,rgba(8,24,26,.85))}
+.werte{position:relative;z-index:1;height:100%;display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-end;gap:.75rem 3rem;padding-top:1.5rem;padding-bottom:1.25rem}
+.wert{margin:0}
 .wert strong{display:block;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-.tal{bottom:1rem;color:#fff}
 .tal strong{font-size:clamp(2.6rem,8vw,4.2rem);margin-bottom:.4rem}
-.berg{top:.25rem}
-.berg strong{font-size:1.7rem;margin-bottom:.2rem}
-.land::after{content:"";position:absolute;inset:auto 0 0;height:11rem;background:linear-gradient(transparent,#1d5a55 45%,#164743);z-index:0}
-.werte{z-index:1}
+.webcam{padding-top:1.25rem}
+.webcam figure{margin:0}
+.webcam>.breit{display:grid;grid-template-columns:2fr 1fr;column-gap:2.5rem}
+.webcam .werte{height:auto;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:1.75rem;padding:0 0 1.25rem}
+.webcam figcaption{padding-bottom:1.25rem}
+.webcam .buehne img,.webcam img{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0f3532}
+.webcam figcaption{font-size:.95rem;padding-top:.5rem}
+.webcam a{color:#fff}
+.nurfoto img{display:block;width:100%;height:min(26rem,50vh);object-fit:cover}
+.noch{margin-top:2.75rem;padding:1.1rem 1.25rem;background:#dfe9e7}
+.noch h2{margin:0 0 .4rem}
+.noch p:last-child{margin:0}
 main.breit{padding-top:2.5rem;padding-bottom:4rem}
 .spalten{display:grid;grid-template-columns:minmax(0,1fr) 17rem;gap:3.5rem}
 article{max-width:40rem}
@@ -42,4 +58,4 @@ footer{border-top:1px solid var(--linie);font-size:.95rem;padding:1rem 0 2rem}
 footer .breit{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 2rem}
 footer p{margin:.4rem 0}
 footer p:last-child a{margin-right:1.2rem}
-@media(max-width:46rem){.spalten{grid-template-columns:1fr;gap:1.5rem}.liste li{grid-template-columns:1fr;gap:0}.land{height:16rem}main.breit{padding-top:1.75rem}}
+@media(max-width:46rem){.spalten{grid-template-columns:1fr;gap:1.5rem}.liste li{grid-template-columns:1fr;gap:0}.mitfoto{height:22rem}.webcam>.breit{grid-template-columns:1fr}main.breit{padding-top:1.75rem}}
