@@ -4,6 +4,8 @@ titel: Über mich und die Seite
 
 Servus! Mein Name ist Leon Streicher, ich wohne in Waidhofen an der Ybbs und studiere derzeit Atmosphärenwissenschaften in Innsbruck. 
 
+## Wieso genau diese Seite? 
+
 Große Wetterdienste sagen das Wetter für ganze Regionen voraus. Im Ybbstal läuft es aber oft anders: Der Regen bleibt am Alpenrand hängen, und der Nebel hält sich im Tal. Deshalb schreibe ich hier eine eigene Vorhersage für Waidhofen.
 
 ## So entsteht die Vorhersage
