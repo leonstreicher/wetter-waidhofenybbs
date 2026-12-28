@@ -20,4 +20,4 @@ Bei Unwettergefahr gelten immer die [amtlichen Warnungen](https://warnungen.zamg
 
 ## Schreib mir
 
-War es bei dir anders als vorhergesagt? Hast du ein schönes Wetterfoto oder eine Erinnerung an ein besonderes Wetter? Ich freue mich über eine Nachricht an {email}.
+War es bei dir anders als vorhergesagt? Hast du ein schönes Wetterfoto oder eine Erinnerung an ein besonderes Wetter? Ich freue mich über eine Nachricht an wetterwaidhofenybbs@gmail.com.
