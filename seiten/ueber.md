@@ -6,7 +6,7 @@ Servus! Mein Name ist Leon Streicher, ich wohne in Waidhofen an der Ybbs und stu
 
 ## Wieso genau diese Seite? 
 
-Große Wetterdienste sagen das Wetter für ganze Regionen voraus. Im Ybbstal läuft es aber oft anders: Der Regen bleibt am Alpenrand hängen, und der Nebel hält sich im Tal. Deshalb schreibe ich hier eine eigene Vorhersage für Waidhofen.
+Große Wetterdienste sagen das Wetter für ganze Regionen voraus. Im Ybbstal läuft es aber oft anders. Der Regen bleibt am Alpenrand hängen und der Nebel hält sich im Tal. Deshalb schreibe ich hier eine eigene Vorhersage für Waidhofen.
 
 ## So entsteht die Vorhersage
 
