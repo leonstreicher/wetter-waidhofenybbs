@@ -5,7 +5,8 @@ name: Leon Streicher
 wohnort: Waidhofen an der Ybbs
 email: "HIER-DEINE-ADRESSE"
 
-webcam: true             
+webcam: true
+zaehler: "wetter-waidhofenybbs"
 
 station_live: "11071"      # GeoSphere TAWES: aktuelle Werte
 station_klima: "101"       # GeoSphere Klimadaten: "Vor 50 Jahren"
