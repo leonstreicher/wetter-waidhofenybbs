@@ -2,9 +2,9 @@
 titel: Impressum
 ---
 
-**Medieninhaber und Herausgeber:** {name}, {wohnort}
+**Medieninhaber und Herausgeber:** Leon Streicher, Waidhofen an der Ybbs
 
-**Kontakt:** {email}
+**Kontakt:** wetterwaidhofenybbs@gmail.com
 
 **Inhalt der Website:** Private, nicht kommerzielle Seite über das Wetter in Waidhofen an der Ybbs.
 
