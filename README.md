@@ -90,3 +90,7 @@ Ereignisse stehen in `erinnerungen.yml` und erscheinen jedes Jahr am passenden T
 - GitHub baut die Seite automatisch nur alle paar Stunden neu. Die Messwerte sind trotzdem aktuell, weil sie der Browser selbst holt.
 - Ohne Änderung im Repository schaltet GitHub den Zeitplan nach 60 Tagen ab. Ein neuer Beitrag genügt, damit das nicht passiert.
 - Am eigenen Computer testen: `pip install -r requirements.txt`, dann `python bauen.py`. Das Ergebnis liegt in `fertig/`.
+
+## Besucher zählen
+
+In `einstellungen.yml` bei `zaehler` den Kurznamen von goatcounter.com eintragen, zum Beispiel `zaehler: "wetter-waidhofen"`. Der Datenschutztext passt sich selbst an. Die Zahlen stehen unter `https://KURZNAME.goatcounter.com`.

@@ -25,6 +25,13 @@ FOTOARTEN = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 WEBCAM = "https://webcam.waidhofen.at/stadtturm/current.jpg"  # Webcam der Stadt, Blick vom Stadtturm
 WEBCAM_SEITE = "https://www.waidhofen.at/webcam"
 esc = lambda s: html.escape(str(s))
+# Besucherzähler GoatCounter: Kurzname aus einstellungen.yml, die ganze Adresse geht auch
+ZAEHLER = re.sub(r"^https?://|\.goatcounter\.com.*$", "", str(K.get("zaehler") or "").strip().lower())
+if ZAEHLER and not re.fullmatch(r"[a-z0-9-]+", ZAEHLER):
+    print("::warning::Der Eintrag bei zaehler in einstellungen.yml ist kein gültiger GoatCounter-Name, es wird nicht gezählt.")
+    ZAEHLER = ""
+ZAEHLSKRIPT = (f'<script data-goatcounter="https://{ZAEHLER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+               if ZAEHLER else "")
 
 
 def datum(d, tag=True):
@@ -236,7 +243,7 @@ def rahmen(titel, inhalt, kopf="", datei="", text=None, bild=None):
 <nav>{KLIMALINK}<a href="archiv.html">Archiv</a><a href="ueber.html">Über</a><a href="https://warnungen.zamg.at">Amtliche Warnungen</a></nav></div>{kopf}</header>
 <main class="breit">{inhalt}</main>
 <footer><div class="breit"><p>Messwerte und Warnungen: <a href="https://data.hub.geosphere.at">GeoSphere Austria</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet</p>
-<p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">RSS</a></p></div></footer>
+<p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">RSS</a></p></div></footer>{ZAEHLSKRIPT}
 </body></html>"""
 
 
@@ -271,12 +278,17 @@ def tal_html(tal, zeit):
 def datenschutz(text):
     """Nennt in der Datenschutzerklärung die Server, von denen die Startseite Daten lädt."""
     text = text.replace(", zählt keine Besuche und lädt keine Inhalte von anderen Servern nach.",
-                        " und zählt keine Besuche.")
+                        "." if ZAEHLER else " und zählt keine Besuche.")
     grund = ("Dabei wird deine IP-Adresse dorthin übertragen. Rechtsgrundlage ist das berechtigte Interesse, "
              "das aktuelle Wetter zu zeigen (Art. 6 Abs. 1 lit. f DSGVO).\n\n")
-    hinweis = ("**Messwerte und Warnungen:** Die Startseite lädt sie direkt von den Servern der GeoSphere Austria. " + grund)
+    hinweis = ("**Messwerte und Warnungen:** Startseite und Klimaseite laden sie direkt von den Servern der GeoSphere Austria. " + grund)
     if K.get("webcam"):
         hinweis += "**Webcam:** Das Bild auf der Startseite kommt direkt vom Server der Stadt Waidhofen a/d Ybbs. " + grund
+    if ZAEHLER:
+        hinweis += ("**Besucherzählung:** Die Seite zählt mit [GoatCounter](https://www.goatcounter.com/help/privacy), wie oft sie besucht wird. "
+                    "Dafür werden die aufgerufene Seite, die verweisende Seite, Browser, Betriebssystem, Sprache, Bildschirmbreite und ungefähre Herkunft (Land oder Region) erfasst und nur als Summen gespeichert. "
+                    "Es werden keine Cookies gesetzt. Deine IP-Adresse wird übertragen und höchstens 8 Stunden im Arbeitsspeicher verwendet, um wiederholte Aufrufe zu erkennen, aber nicht dauerhaft gespeichert. Die Server stehen in Deutschland und Finnland. "
+                    "Rechtsgrundlage ist das berechtigte Interesse zu wissen, wie viele Menschen die Seite nutzen (Art. 6 Abs. 1 lit. f DSGVO).\n\n")
     return text.replace("**E-Mail:**", hinweis + "**E-Mail:**", 1) if "**E-Mail:**" in text else text + "\n\n" + hinweis
 
 
