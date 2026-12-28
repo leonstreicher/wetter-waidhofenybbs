@@ -26,8 +26,8 @@ def treffer(x, b, O, h, text):
 
 def jahrzehnte(Z, heuer):
     """Durchschnittstemperatur je Jahrzehnt in °C, Balken ab null, jeder Wert steht dabei."""
-    saeulen = [(f"{str(a)[2:]}er", z(t) + ("*" if ang else ""), t, "saeule", f"{a}er-Jahre: {z(t)} °C" + (" (angepasst)" if ang else ""))
-               for a, t, ang in Z]
+    saeulen = [(f"{str(a)[2:]}er", z(t), t, "saeule", f"{a}er-Jahre: {z(t)} °C")
+               for a, t, _ in Z]
     if heuer:
         saeulen.append((str(heuer[0]), z(heuer[1]), heuer[1], "saeule jetzt", f"{heuer[0]}: {z(heuer[1])} °C"))
     W, H, O, U = 680, 280, 26, 32
@@ -38,8 +38,9 @@ def jahrzehnte(Z, heuer):
     s = f'<line class="null" x1="0" x2="{W}" y1="{g}" y2="{g}"/>'
     for i, (n, w, t, k, lang) in enumerate(saeulen):
         cx, b, o = s0 * (i + .5), min(40, s0 - 14), y(t)
-        s += (f'<path class="{k}" d="M{cx - b / 2:.1f} {g}V{o + 4:.1f}q0-4 4-4h{b - 8:.1f}q4 0 4 4V{g}Z"/>'
-              f'<text class="marke-t" x="{cx:.1f}" y="{o - 8:.1f}" text-anchor="middle">{w}</text>'
+        ids = (f' id="k-jahr" data-g="{g}" data-o="{O}" data-oben="{oben}"', ' id="k-jahr-t"') if "jetzt" in k else ("", "")
+        s += (f'<path class="{k}"{ids[0]} d="M{cx - b / 2:.1f} {g}V{o + 4:.1f}q0-4 4-4h{b - 8:.1f}q4 0 4 4V{g}Z"/>'
+              f'<text class="marke-t"{ids[1]} x="{cx:.1f}" y="{o - 8:.1f}" text-anchor="middle">{w}</text>'
               f'<text class="achse" x="{cx:.1f}" y="{H - 8}" text-anchor="middle">{n}</text>')
     name = "Durchschnittstemperatur pro Jahrzehnt: " + "; ".join(x[4] for x in saeulen)
     return f'<div class="dia"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{e(name)}">{s}</svg></div>'
@@ -53,8 +54,8 @@ def vergleich(MW, jahr, heuer):
         if heuer:
             zeilen.append((str(jahr), heuer[k], "jetzt"))
         top = max(w for _, w, _ in zeilen) or 1
-        s += f'<section class="paar"><h3>{name} <small>{was}</small></h3>' + "".join(
-            f'<div><span>{n}</span><i class="b-{c}" style="width:{w / top * 100:.1f}%"></i><b>{w:.0f}</b></div>' for n, w, c in zeilen) + "</section>"
+        s += f'<section class="paar" id="k-{k}"><h3>{name} <small>{was}</small></h3>' + "".join(
+            f'<div data-w="{w}"><span>{n}</span><i class="b-{c}" style="width:{w / top * 100:.1f}%"></i><b>{w:.0f}</b></div>' for n, w, c in zeilen) + "</section>"
     return s
 
 
@@ -92,9 +93,9 @@ def niederschlag(tage, V):
     s = achsen(W, H, L, R, O, U, range(0, oben + 1, 300 if oben == 1200 else 400), y, "mm")
     for k, c in ((2, "m-frueh"), (1, "m-alt")):
         s += f'<polyline class="{c}" points="' + " ".join(f"{x(v[0]):.1f},{y(v[k]):.1f}" for v in V) + '"/>'
-    s += '<polyline class="heuer" points="' + " ".join(f"{x(t):.1f},{y(v):.1f}" for t, v in kurve.items()) + '"/>'
+    s += '<polyline class="heuer" id="k-regen" data-oben="' + str(oben) + '" points="' + " ".join(f"{x(t):.1f},{y(v):.1f}" for t, v in kurve.items()) + '"/>'
     lt = max(kurve)
-    s += f'<circle class="punkt" r="5" cx="{x(lt):.1f}" cy="{y(summe):.1f}"/>'
+    s += f'<circle class="punkt" id="k-punkt" r="5" cx="{x(lt):.1f}" cy="{y(summe):.1f}"/>'
     for m in range(12):
         mitte = date(2025, m + 1, 15).timetuple().tm_yday
         s += f'<text class="achse" x="{x(mitte):.1f}" y="{H - 6}" text-anchor="middle">{MON[m]}</text>'
@@ -109,11 +110,35 @@ def niederschlag(tage, V):
         s += treffer(max(L, x(v[0]) - b / 2), b, O, H - O - U, text)
     leg = (f'<p class="legende"><span><i class="l-neu"></i>{jahr}</span><span><i class="l-alt"></i>Mittel {NEU[0]}–{NEU[1]}</span>'
 f'<span><i class="l-frueh"></i>Mittel {ALT[0]}–{ALT[1]}</span></p>')
-    return (f'<h2>Niederschlag {jahr}</h2><p>Bis {tg(ende)} sind {summe:.0f} mm gefallen, {vergl}. In einem ganzen Jahr sind es im Mittel {V[-1][1]} mm.</p>'
+    return (f'<h2>Niederschlag {jahr}</h2><p><span id="k-regentext">Bis {tg(ende)} sind {summe:.0f} mm gefallen, {vergl}.</span> In einem ganzen Jahr sind es im Mittel {V[-1][1]} mm.</p>'
             f'{leg}{rahmen_svg(W, H, s, f"Aufsummierter Niederschlag {jahr} im Vergleich zum Mittel")}')
 
 
-def seite(tage=()):
+def rekorde(liste, tage):
+    """Rekorde aus klima.json, ergänzt um neue Rekorde des laufenden Jahres."""
+    erg = []
+    for (name, wert, wann), (i, vz, n, einheit) in zip(liste, ((2, 1, 1, " °C"), (3, -1, 1, " °C"), (4, 1, 0, " mm"))):
+        alt = zahlwert(wert)
+        da = [t for t in tage if t[i] is not None]
+        t = max(da, key=lambda t: t[i] * vz) if da else None
+        if t and (round(t[i], n) - alt) * vz > 0:
+            wert, wann = z(t[i], n) + einheit, f"{t[0].day}. {MONL[t[0].month - 1]} {t[0].year}"
+        erg.append((name, wert, wann))
+    return erg
+
+
+def zahlwert(text):
+    return float(text.split()[0].replace(",", ".").replace("−", "-"))
+
+
+def skript(d, jahr, station, klima):
+    """Daten für klima.js, das die Seite beim Öffnen auf den heutigen Stand bringt."""
+    daten = dict(verlauf=[v[:3] for v in d["verlauf"]], namen=[f"{a}–{b}" for a, b in (ALT, NEU)], rekorde=[zahlwert(r[1]) for r in d["rekorde"]])
+    return (f'<script src="klima.js" data-jahr="{jahr}" data-station="{e(station)}" data-klima="{e(klima)}" '
+            f'data-daten="{e(json.dumps(daten, ensure_ascii=False, separators=(",", ":")))}"></script>')
+
+
+def seite(tage=(), station="11071", klima="101"):
     d = json.loads((Path(__file__).parent / "klima.json").read_text("utf-8"))
     MW = [d["mittel"][f"{a}-{b}"] for a, b in (ALT, NEU)]
     Z = d["jahrzehnte"]
@@ -121,16 +146,14 @@ def seite(tage=()):
     jahr = warm[0][0].year if warm else None
     heuer = dict(hitze=sum(t[2] >= 30 for t in warm), sommer=sum(t[2] >= 25 for t in warm), frost=sum(t[3] < 0 for t in warm)) if len(warm) >= 14 else None
     temp = (jahr, sum(t[1] for t in warm) / len(warm)) if len(warm) >= 350 else None  # erst, wenn das Jahr fast voll ist
-    stand = f' {jahr} zählt bis {warm[-1][0].day}. {MONL[warm[-1][0].month - 1]}.' if heuer else ""
-    w = {a: t for a, t, _ in Z}
-    rek = "".join(f"<div><dt>{a}</dt><dd>{b}<small>{c}</small></dd></div>" for a, b, c in d["rekorde"])
+    stand = f' Für {jahr} sind die Tage <span id="k-stand">bis {warm[-1][0].day}. {MONL[warm[-1][0].month - 1]}</span> gezählt.' if heuer else ""
+    rek = "".join(f"<div><dt>{a}</dt><dd>{b}<small>{c}</small></dd></div>" for a, b, c in rekorde(d["rekorde"], tage))
     return f"""<article class="klima"><h1>Klima in Waidhofen an der Ybbs</h1>
-<p class="gross">Waidhofen ist wärmer geworden: In den 1960er-Jahren hatte es im Schnitt {z(w[1960])} °C, seit 2020 sind es {z(w[2020])} °C.</p>
+<p class="gross">Waidhofen ist wärmer geworden: Im Klimamittel 1961–1990 hatte es {z(MW[0]["temp"])} °C, im Klimamittel 1991–2020 waren es {z(MW[1]["temp"])} °C.</p>
 <h2>Durchschnittstemperatur pro Jahrzehnt</h2>
 <p class="hinweis">in °C, über Tag, Nacht und alle Jahreszeiten</p>{jahrzehnte(Z, temp)}
-<p class="hinweis">* angepasst, weil die Station damals an einem kühleren Platz stand (nach Vergleich mit Kremsmünster und Wien)</p>
 <h2>Was das bedeutet</h2>
-<p>So viele Tage gibt es im Jahr, früher, heute{" und heuer" if heuer else ""}.{stand}</p>{vergleich(MW, jahr, heuer)}
+<p>Durchschnittliche Anzahl der Tage pro Jahr.{stand}</p>{vergleich(MW, jahr, heuer)}
 {niederschlag(tage, d["verlauf"])}
 <h2>Rekorde</h2><dl class="rekorde">{rek}</dl>
-</article><script>document.querySelectorAll(".dia").forEach(function(d){{var p=d.querySelector(".wert-info"),z=function(ev){{var t=ev.target.dataset&&ev.target.dataset.t;if(t)p.textContent=t}};if(!p)return;["pointerover","focusin","click"].forEach(function(n){{d.addEventListener(n,z)}})}})</script>"""
+</article><script>document.querySelectorAll(".dia").forEach(function(d){{var p=d.querySelector(".wert-info"),z=function(ev){{var t=ev.target.dataset&&ev.target.dataset.t;if(t)p.textContent=t}};if(!p)return;["pointerover","focusin","click"].forEach(function(n){{d.addEventListener(n,z)}})}})</script>{skript(d, jahr, station, klima) if heuer else ""}"""

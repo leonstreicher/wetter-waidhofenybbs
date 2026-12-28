@@ -119,10 +119,40 @@ def laufendes_jahr(heute):
     try:
         t, w = hole("station/historical/klima-v2-1d", parameters="tl_mittel,tlmax,tlmin,rr",
                     station_ids=K["station_klima"], start=f"{j}-01-01", end=min(heute, date(j, 12, 31)).isoformat())
-        return [(date.fromisoformat(z[:10]), w["tl_mittel"][n], w["tlmax"][n], w["tlmin"][n], w["rr"][n]) for n, z in enumerate(t)]
+        tage = [[date.fromisoformat(z[:10]), w["tl_mittel"][n], w["tlmax"][n], w["tlmin"][n], w["rr"][n]] for n, z in enumerate(t)]
     except Exception as e:
         print(f"::warning::Werte für {j} fehlen auf der Klimaseite: {e}")
         return []
+    try:
+        auffuellen(tage, heute)
+    except Exception as e:
+        print(f"::warning::Die letzten Tage fehlen auf der Klimaseite: {e}")
+    return tage
+
+
+def auffuellen(tage, heute):
+    """Tage, die in den Klimadaten noch fehlen (auch heute), aus den 10-Minuten-Werten rechnen. klima.js macht dasselbe."""
+    fehlt = [t for t in tage if t[0] >= heute - timedelta(days=40) and None in t[2:5]]
+    if not fehlt:
+        return
+    zeiten, w = hole("station/historical/tawes-v1-10min", parameters="TLMAX,TLMIN,RR", station_ids=K.get("station_live", "11071"),
+                     start=f"{fehlt[0][0] - timedelta(days=1)}T18:00", end=f"{JETZT:%Y-%m-%dT%H:%M}")
+    zeiten = [datetime.fromisoformat(x) for x in zeiten]
+
+    def fenster(name, von, bis):
+        v = [x for x, zt in zip(w[name], zeiten) if x is not None and von < zt <= bis]
+        return v if len(v) >= (1 if bis > JETZT else 130) else None
+
+    for t in fehlt:
+        tag = datetime(t[0].year, t[0].month, t[0].day, tzinfo=timezone.utc)
+        h = lambda n: tag + timedelta(hours=n)
+        if None in t[2:4]:  # Klimatag: Temperatur von 18 bis 18 Uhr UTC
+            o, u = fenster("tlmax", h(-6), h(18)), fenster("tlmin", h(-6), h(18))
+            if o and u:
+                t[1:4] = (max(o) + min(u)) / 2, max(o), min(u)
+        if t[4] is None:  # Niederschlag von 6 bis 6 Uhr UTC
+            r = fenster("rr", h(6), h(30))
+            t[4] = sum(max(0, x) for x in r) if r else 0 if t[0] == heute else None
 
 
 def lies(pfad):
@@ -358,7 +388,7 @@ def main():
     heute = JETZT.astimezone(WIEN).date()
     werte = frueher([heute] + [b["tag"] for b in bs])
     neu = bs[0] if bs else None
-    seite = f'<div id="messwerte">{messwerte(l)}</div>' + damals(neu["tag"] if neu else heute, werte)
+    seite = f'<div id="messwerte">{messwerte(l)}</div><div id="damals">' + damals(heute, werte) + "</div>"
     if neu:
         inhalt = artikel(neu, seite, start=True)
         if bs[1:]:
@@ -375,7 +405,7 @@ def main():
                                    f'Vorhersage vom {datum(b["tag"])}', teilbild(b["datei"][:-5], b["foto"] or titelbild)))
     bild = (neu and neu["foto"]) or titelbild
     if (ORT / "live.js").exists():
-        inhalt += f'<script src="live.js" data-station="{esc(K.get("station_live", "11071"))}"></script>'
+        inhalt += f'<script src="live.js" data-station="{esc(K.get("station_live", "11071"))}" data-klima="{esc(K["station_klima"])}" data-jahre="{K["jahre_zurueck"]}" data-trocken="{int(bool(K["minus_eins_ist_trocken"]))}"></script>'
     schreib("index.html", rahmen(None, inhalt, f'<div id="warnungen">{warnbalken(warnungen())}</div>' + buehne(l, neu, bild), "",
                                  neu and neu["titel"], teilbild("start", bild)))
     arch = "".join(f"<h2>{MONATE[m - 1]} {j}</h2>" + liste([b for b in bs if (b["tag"].year, b["tag"].month) == (j, m)])
@@ -393,10 +423,10 @@ def main():
         schreib(f"{p.stem}.html", rahmen(kopf["titel"], f'<article><h1>{esc(kopf["titel"])}</h1>{markdown.markdown(text)}</article>'))
     if KLIMALINK:
         import klimaseite
-        schreib("klima.html", rahmen("Klima", klimaseite.seite(laufendes_jahr(heute)), datei="klima.html",
+        schreib("klima.html", rahmen("Klima", klimaseite.seite(laufendes_jahr(heute), K.get("station_live", "11071"), K["station_klima"]), datei="klima.html",
                                      text="Wie sich das Klima in Waidhofen an der Ybbs verändert hat"))
     schreib("feed.xml", feed(bs))
-    for n in ("stil.css", "live.js", "symbol.png", "teilen.png"):
+    for n in ("stil.css", "live.js", "klima.js", "symbol.png", "teilen.png"):
         if (ORT / n).exists():
             shutil.copy(ORT / n, ZIEL)
     print(f"Fertig: {len(bs)} Beiträge, Livewerte {'ja' if l else 'nein'}, Klimatage {len(werte)}")

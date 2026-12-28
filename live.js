@@ -40,6 +40,25 @@
     }).catch(function () {});
   }
 
+  // "Vor 50 Jahren" gehört immer zum heutigen Tag, auch wenn der letzte Beitrag älter ist.
+  function damals() {
+    var h = new Date().toLocaleDateString("sv-SE", { timeZone: WIEN }), n = Number(S.jahre);
+    var tag = (Number(h.slice(0, 4)) - n) + h.slice(4);
+    if (!n || el("damals").dataset.tag === tag) return;
+    if (h.slice(5) === "02-29") { el("damals").innerHTML = ""; return; }
+    return hole("https://dataset.api.hub.geosphere.at/v1/station/historical/klima-v2-1d?parameters=tlmax,tlmin,rr&station_ids=" +
+      S.klima + "&start=" + tag + "&end=" + tag).then(function (d) {
+      var p = d.features[0].properties.parameters, tief = p.tlmin.data[0], hoch = p.tlmax.data[0], rr = p.rr.data[0];
+      if (typeof tief !== "number" || typeof hoch !== "number") throw new Error("keine Werte");
+      var z = [["Tiefstwert", zahl(tief, 1) + " °C"], ["Höchstwert", zahl(hoch, 1) + " °C"]];
+      if (typeof rr === "number" && rr >= 0) z.push(["Niederschlag", zahl(rr, 1) + " mm"]);
+      else if (rr === -1 && S.trocken === "1") z.push(["Niederschlag", "keiner"]);
+      var datum = new Date(tag + "T12:00:00Z").toLocaleDateString("de-AT", { timeZone: WIEN, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      el("damals").innerHTML = block("Vor " + n + " Jahren", z).replace("</h2>", "</h2><p>" + datum + "</p>").replace("<section>", '<section class="damals">');
+      el("damals").dataset.tag = tag;
+    }).catch(function () {});
+  }
+
   var ART = { 1: "Wind", 2: "Regen", 3: "Schnee", 4: "Glatteis", 5: "Gewitter", 6: "Hitze", 7: "Kälte" };
   var STUFE = { 1: "Gelb", 2: "Orange", 3: "Rot" }, SEITE = "https://warnungen.zamg.at";
   var wann = function (d) {
@@ -70,6 +89,7 @@
     letzte = Date.now();
     messwerte();
     warnungen();
+    damals();
   }
   neu();
   setInterval(neu, 6e5);

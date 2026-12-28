@@ -50,7 +50,7 @@ Messwerte und amtliche Warnungen lädt `live.js` direkt beim Öffnen der Startse
 
 ## Klimaseite
 
-Die Werte des laufenden Jahres holt die Seite selbst. Vergleichswerte und Jahresliste stehen in `klima.json`, dort kommt einmal im Jahr das abgelaufene Jahr dazu.
+Die Werte des laufenden Jahres holt `klima.js` beim Öffnen der Klimaseite, der heutige Tag zählt vorläufig mit. Tage, die in den Klimadaten noch fehlen, werden aus den 10-Minuten-Werten gerechnet (Temperatur von 18 bis 18 Uhr UTC, Niederschlag von 6 bis 6 Uhr UTC, wie bei den Klimadaten). Vergleichswerte und Jahresliste stehen in `klima.json`, dort kommt einmal im Jahr das abgelaufene Jahr dazu.
 
 So wurde gerechnet: Die Station stand bis 1988 auf 365 m, bis 2004 am Hang auf 421 m und steht heute auf 384 m. Am Hang war es rund 1 Grad kühler. Die Temperaturen von August 1989 bis 2006 sind deshalb nach dem Vergleich mit Kremsmünster und Wien angepasst (Klimamittel 1991–2020: 10,3 °C, ohne Anpassung 9,9 °C). Bei Lücken zählt für jeden Kalendertag das Mittel der vorhandenen Jahre. Der Wert von 39,3 °C am 5. Juli 1950 ist fraglich (Kremsmünster 33,3 °C, Wien 34,8 °C) und gilt nicht als Rekord.
 
