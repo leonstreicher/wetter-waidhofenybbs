@@ -110,7 +110,7 @@ def niederschlag(tage, V):
         s += treffer(max(L, x(v[0]) - b / 2), b, O, H - O - U, text)
     leg = (f'<p class="legende"><span><i class="l-neu"></i>{jahr}</span><span><i class="l-alt"></i>Mittel {NEU[0]}–{NEU[1]}</span>'
 f'<span><i class="l-frueh"></i>Mittel {ALT[0]}–{ALT[1]}</span></p>')
-    return (f'<h2>Niederschlag {jahr}</h2><p><span id="k-regentext">Bis {tg(ende)} sind {summe:.0f} mm gefallen, {vergl}.</span> In einem ganzen Jahr sind es im Mittel {V[-1][1]} mm.</p>'
+    return (f'<h2>Niederschlag {jahr}</h2><p><span id="k-regentext">Bis {tg(ende)} sind {summe:.0f} mm gefallen, {vergl}.</span></p>'
             f'{leg}{rahmen_svg(W, H, s, f"Aufsummierter Niederschlag {jahr} im Vergleich zum Mittel")}')
 
 
@@ -149,11 +149,11 @@ def seite(tage=(), station="11071", klima="101"):
     stand = f' Für {jahr} sind die Tage <span id="k-stand">bis {warm[-1][0].day}. {MONL[warm[-1][0].month - 1]}</span> gezählt.' if heuer else ""
     rek = "".join(f"<div><dt>{a}</dt><dd>{b}<small>{c}</small></dd></div>" for a, b, c in rekorde(d["rekorde"], tage))
     return f"""<article class="klima"><h1>Klima in Waidhofen an der Ybbs</h1>
-<p class="gross">Waidhofen ist wärmer geworden: Im Klimamittel 1961–1990 hatte es {z(MW[0]["temp"])} °C, im Klimamittel 1991–2020 waren es {z(MW[1]["temp"])} °C.</p>
+<p class="gross">Waidhofen ist wärmer geworden: Im Klimamittel 1961–1990 hatte es {z(MW[0]["temp"])} °C; im Klimamittel 1991–2020 waren es {z(MW[1]["temp"])} °C.</p>
 <h2>Durchschnittstemperatur pro Jahrzehnt</h2>
 <p class="hinweis">in °C, über Tag, Nacht und alle Jahreszeiten</p>{jahrzehnte(Z, temp)}
 <h2>Was das bedeutet</h2>
-<p>Durchschnittliche Anzahl der Tage pro Jahr.{stand}</p>{vergleich(MW, jahr, heuer)}
+<p>Anzahl der Tage pro Jahr pro Zeitperiode.{stand}</p>{vergleich(MW, jahr, heuer)}
 {niederschlag(tage, d["verlauf"])}
 <h2>Rekorde</h2><dl class="rekorde">{rek}</dl>
 </article><script>document.querySelectorAll(".dia").forEach(function(d){{var p=d.querySelector(".wert-info"),z=function(ev){{var t=ev.target.dataset&&ev.target.dataset.t;if(t)p.textContent=t}};if(!p)return;["pointerover","focusin","click"].forEach(function(n){{d.addEventListener(n,z)}})}})</script>{skript(d, jahr, station, klima) if heuer else ""}"""
