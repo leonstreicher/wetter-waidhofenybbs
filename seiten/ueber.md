@@ -8,11 +8,11 @@ Servus! Mein Name ist Leon Streicher, ich wohne in Waidhofen an der Ybbs und stu
 
 Große Wetterdienste sagen das Wetter für ganze Regionen voraus. Im Ybbstal läuft es aber oft anders. Der Regen bleibt am Alpenrand hängen und der Nebel hält sich im Tal. Deshalb schreibe ich hier eine eigene Vorhersage für Waidhofen.
 
-## So entsteht die Vorhersage
+## Wie entsteht die Vorhersage?
 
 Jeden Morgen schaue ich mir die Messwerte, das Radar und mehrere Wettermodelle an und überlege, was das für Waidhofen heißt. Die neue Vorhersage ist meist bis 7 Uhr online.
 
-## Woher die Daten kommen
+## Woher kommen die Daten ?
 
 Die Messwerte stammen von der Station Waidhofen/Ybbs der GeoSphere Austria. Sie steht auf 384 Metern, ein paar Kilometer vom Zentrum entfernt. Bei dir zu Hause kann es also etwas wärmer oder kälter sein.
 
