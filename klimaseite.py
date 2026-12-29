@@ -151,7 +151,7 @@ def seite(tage=(), station="11071", klima="101"):
     return f"""<article class="klima"><h1>Klima in Waidhofen an der Ybbs</h1>
 <p class="gross">Waidhofen ist wärmer geworden: Im Klimamittel 1961–1990 hatte es {z(MW[0]["temp"])} °C; im Klimamittel 1991–2020 waren es {z(MW[1]["temp"])} °C.</p>
 <h2>Durchschnittstemperatur pro Jahrzehnt</h2>
-<p class="hinweis">in °C, über Tag, Nacht und alle Jahreszeiten</p>{jahrzehnte(Z, temp)}
+<p class="hinweis">in °C</p>{jahrzehnte(Z, temp)}
 <h2>Was das bedeutet</h2>
 <p>Anzahl der Tage pro Jahr pro Zeitperiode.{stand}</p>{vergleich(MW, jahr, heuer)}
 {niederschlag(tage, d["verlauf"])}
