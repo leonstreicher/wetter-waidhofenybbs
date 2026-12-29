@@ -22,7 +22,7 @@ TAGE = "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag".split()
 MONATE = "Jänner Februar März April Mai Juni Juli August September Oktober November Dezember".split()
 K = yaml.safe_load((ORT / "einstellungen.yml").read_text("utf-8"))
 FOTOARTEN = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
-WEBCAM = "https://webcam.waidhofen.at/stadtturm/current.jpg"  # Webcam der Stadt, Blick vom Stadtturm
+WEBCAM = "https://webcam.waidhofen.at/stadtturm/current.jpg"  # Webcam der Stadt, Blick vom Schlossturm
 WEBCAM_SEITE = "https://www.waidhofen.at/webcam"
 esc = lambda s: html.escape(str(s))
 # Besucherzähler GoatCounter: Kurzname aus einstellungen.yml, die ganze Adresse geht auch
@@ -302,8 +302,8 @@ def buehne(l, b, bild):
         # Faellt die Webcam aus, erscheint stattdessen das Foto (oder nur die Farbflaeche).
         ersatz = f"this.onerror=null;this.src='{bild}'" if bild else "this.closest('figure').remove()"
         return f"""<div class="buehne webcam"><div class="breit"><figure>
-<img id="cam" src="{WEBCAM}" width="1920" height="1080" alt="Aktueller Blick vom Stadtturm über Waidhofen an der Ybbs" onerror="{ersatz}">
-<figcaption>Blick vom Stadtturm. Webcam: <a href="{WEBCAM_SEITE}">Stadt Waidhofen a/d Ybbs</a></figcaption></figure>
+<img id="cam" src="{WEBCAM}" width="1920" height="1080" alt="Aktueller Blick vom Schlossturm über Waidhofen an der Ybbs" onerror="{ersatz}">
+<figcaption>Blick vom Schlossturm. Webcam: <a href="{WEBCAM_SEITE}">Stadt Waidhofen a/d Ybbs</a></figcaption></figure>
 <div class="werte">{tal_html(tal, zeit)}</div></div></div>
 <script>{ALTER_JS}
 (function(){{function neu(){{var c=document.getElementById("cam");if(c&&!document.hidden&&c.src.indexOf("{WEBCAM}")===0)c.src="{WEBCAM}?t="+Math.floor(Date.now()/3e5)}}neu();setInterval(neu,3e5);document.addEventListener("visibilitychange",neu)}})()</script>"""
