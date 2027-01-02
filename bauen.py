@@ -33,6 +33,22 @@ if ZAEHLER and not re.fullmatch(r"[a-z0-9-]+", ZAEHLER):
 ZAEHLSKRIPT = (f'<script data-goatcounter="https://{ZAEHLER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
                if ZAEHLER else "")
 
+# Als App am Startbildschirm: Name unter dem Symbol. Dort gibt es keinen Knopf zum Neuladen,
+# deshalb lädt sich die Seite selbst neu, wenn man sie nach mehr als 30 Minuten wieder öffnet.
+APPNAME = str(K.get("app_name") or "Wetter WY")
+APPSKRIPT = ('<script>(function(){if(!(navigator.standalone||matchMedia("(display-mode: standalone)").matches))return;'
+             'var t=Date.now();document.addEventListener("visibilitychange",function(){'
+             'if(!document.hidden&&navigator.onLine&&Date.now()-t>18e5)location.reload()})})()</script>')
+
+
+def app():
+    """Beschreibung für den Startbildschirm. Die Pfade gelten auch nach einem Wechsel der Domain."""
+    bilder = [{"src": n, "sizes": f"{g}x{g}", "type": "image/png", "purpose": z}
+              for n, g in (("symbol.png", 192), ("symbol-gross.png", 512)) if (ORT / n).exists() for z in ("any", "maskable")]
+    return json.dumps({"name": K["titel"], "short_name": APPNAME, "description": K["untertitel"], "lang": "de-AT",
+                       "start_url": "./", "scope": "./", "display": "standalone",
+                       "background_color": "#eef3f2", "theme_color": "#d6e4e4", "icons": bilder}, ensure_ascii=False, indent=1)
+
 
 def datum(d, tag=True):
     return (f"{TAGE[d.weekday()]}, " if tag else "") + f"{d.day}. {MONATE[d.month - 1]} {d.year}"
@@ -233,6 +249,8 @@ def rahmen(titel, inhalt, kopf="", datei="", text=None, bild=None):
         meta += '<meta name="twitter:card" content="summary_large_image">'
     if (ORT / "symbol.png").exists():
         meta += '<link rel="icon" type="image/png" href="symbol.png"><link rel="apple-touch-icon" href="symbol.png">'
+    meta += (f'<link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="{esc(APPNAME)}">'
+             '<meta name="theme-color" content="#d6e4e4">')
     return f"""<!DOCTYPE html>
 <html lang="de-AT"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -243,7 +261,7 @@ def rahmen(titel, inhalt, kopf="", datei="", text=None, bild=None):
 <nav>{KLIMALINK}<a href="archiv.html">Archiv</a><a href="ueber.html">Über</a><a href="https://warnungen.zamg.at">Amtliche Warnungen</a></nav></div>{kopf}</header>
 <main class="breit">{inhalt}</main>
 <footer><div class="breit"><p>Messwerte und Warnungen: <a href="https://data.hub.geosphere.at">GeoSphere Austria</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet</p>
-<p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">RSS</a></p></div></footer>{ZAEHLSKRIPT}
+<p><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="feed.xml">RSS</a></p></div></footer>{APPSKRIPT}{ZAEHLSKRIPT}
 </body></html>"""
 
 
@@ -445,7 +463,8 @@ def main():
         schreib("klima.html", rahmen("Klima", klimaseite.seite(laufendes_jahr(heute), K.get("station_live", "11071"), K["station_klima"], lambda j: laufendes_jahr(heute, j)), datei="klima.html",
                                      text="Wie sich das Klima in Waidhofen an der Ybbs verändert hat"))
     schreib("feed.xml", feed(bs))
-    for n in ("stil.css", "live.js", "klima.js", "symbol.png", "teilen.png"):
+    schreib("app.webmanifest", app())
+    for n in ("stil.css", "live.js", "klima.js", "symbol.png", "symbol-gross.png", "teilen.png"):
         if (ORT / n).exists():
             shutil.copy(ORT / n, ZIEL)
     print(f"Fertig: {len(bs)} Beiträge, Livewerte {'ja' if l else 'nein'}, Klimatage {len(werte)}")
