@@ -12,7 +12,7 @@ Große Wetterdienste sagen das Wetter für ganze Regionen voraus. Im Ybbstal lä
 
 Jeden Morgen schaue ich mir die Messwerte, das Radar und mehrere Wettermodelle an und überlege, was das für Waidhofen heißt. Die neue Vorhersage ist meist bis 7 Uhr online.
 
-## Woher kommen die Daten ?
+## Woher kommen die Daten?
 
 Die Messwerte stammen von der Station Waidhofen/Ybbs der GeoSphere Austria. Sie steht auf 384 Metern, ein paar Kilometer vom Zentrum entfernt. Bei dir zu Hause kann es also etwas wärmer oder kälter sein.
 
