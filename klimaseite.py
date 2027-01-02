@@ -62,7 +62,7 @@ def rueckblick(jahr, punkte):
     if not punkte:
         return ""
     return (f'<h2>Rückblick {jahr}</h2><ul class="rueck">' + "".join(f"<li><strong>{a}</strong><span>{b}</span>{f'<p>{c}</p>' if c else ''}</li>" for a, b, c in punkte)
-            + '</ul><p class="hinweis">Die Messreihe beginnt 1927, einige Jahre fehlen, darunter 2003. Ein einzelnes Jahr ist noch kein Klima, dafür braucht es den Vergleich über 30 Jahre.</p>')
+            + '</ul><p class="hinweis">Die Messreihe beginnt 1927. Ein einzelnes Jahr ist noch kein Klima, dafür braucht es den Vergleich über 30 Jahre.</p>')
 
 
 def jahrestag(d):
