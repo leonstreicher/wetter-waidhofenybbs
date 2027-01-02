@@ -411,7 +411,7 @@ def main():
     if neu:
         inhalt = artikel(neu, seite, start=True)
         if bs[1:]:
-            inhalt += f"<section class='weitere'><h2>Frühere Beiträge</h2>{liste(bs[1:8])}</section>"
+            inhalt += f"<section class='weitere'><h2>Frühere Beiträge</h2>{liste(bs[1:4])}<p><a href='archiv.html'>Alle Beiträge im Archiv</a></p></section>"
     else:
         inhalt = f"<h1>Bald geht es los</h1>{seite}"
     titelbild = foto([(ORT, "titelbild"), (ORT / "beitraege", "titelbild")], "titelbild")
