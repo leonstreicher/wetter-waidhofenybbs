@@ -1,5 +1,5 @@
 """Baut die Website: holt Messwerte, liest die Beiträge, schreibt HTML nach fertig/."""
-import html, json, os, re, shutil, urllib.parse, urllib.request
+import hashlib, html, json, os, re, shutil, urllib.parse, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -395,7 +395,14 @@ def feed(bs):
 def main():
     shutil.rmtree(ZIEL, ignore_errors=True)
     ZIEL.mkdir()
-    schreib = lambda n, s: (ZIEL / n).write_text(s, "utf-8")
+    # Kennzahl an stil.css, live.js und klima.js: Nach einer Änderung lädt der Browser die neue Datei statt der gespeicherten.
+    kennung = {n: hashlib.md5((ORT / n).read_bytes()).hexdigest()[:8] for n in ("stil.css", "live.js", "klima.js") if (ORT / n).exists()}
+
+    def schreib(n, s):
+        for d, k in kennung.items():
+            s = s.replace(f'="{d}"', f'="{d}?v={k}"')
+        (ZIEL / n).write_text(s, "utf-8")
+
     bs, l = beitraege(), live()
     heute = JETZT.astimezone(WIEN).date()
     werte = frueher([heute] + [b["tag"] for b in bs])
