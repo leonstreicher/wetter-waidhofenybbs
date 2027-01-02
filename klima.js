@@ -50,9 +50,9 @@
 
   function zeige(tage) {
     var warm = tage.filter(function (t) { return ist(t.max) && ist(t.min) && ist(t.mit); });
-    if (warm.length < 14) return;
-    var n = { hitze: 0, sommer: 0, frost: 0 }, summe = 0;
-    warm.forEach(function (t) { n.hitze += t.max >= 30; n.sommer += t.max >= 25; n.frost += t.min < 0; summe += t.mit; });
+    if (!warm.length) return;
+    var n = { hitze: 0, sommer: 0, frost: 0 };
+    warm.forEach(function (t) { n.hitze += t.max >= 30; n.sommer += t.max >= 25; n.frost += t.min < 0; });
     Object.keys(n).forEach(function (k) {
       var z = document.querySelectorAll("#k-" + k + " div"), b = z[z.length - 1];
       b.dataset.w = n[k];
@@ -61,21 +61,13 @@
       z.forEach(function (e) { e.querySelector("i").style.width = (e.dataset.w / top * 100).toFixed(1) + "%"; });
     });
     el("k-stand").textContent = "bis " + tg(warm[warm.length - 1].d);
-
-    var s = el("k-jahr"), m = summe / warm.length;
-    if (s && warm.length >= 350) {
-      var g = Number(s.dataset.g), o = g - m / s.dataset.oben * (g - s.dataset.o);
-      s.setAttribute("d", s.getAttribute("d").replace(/V[\d.]+q/, "V" + (o + 4).toFixed(1) + "q"));
-      el("k-jahr-t").textContent = zahl(m, 1);
-      el("k-jahr-t").setAttribute("y", (o - 8).toFixed(1));
-    }
     regen(tage.filter(function (t) { return ist(t.rr); }));
     rekorde(warm, tage);
   }
 
   function regen(tage) {
     var linie = el("k-regen");
-    if (!linie || tage.length < 14) return;
+    if (!linie || !tage.length) return;
     var summe = 0, kurve = {}, L = 44, B = 622, O = 30, G = 270, oben = Number(linie.dataset.oben);
     tage.forEach(function (t) { summe += Math.max(0, t.rr); kurve[jahrestag(t.d)] = summe; });
     var alle = Object.keys(kurve).map(Number), lt = alle[alle.length - 1], ende = tage[tage.length - 1].d;
@@ -83,14 +75,15 @@
     linie.setAttribute("points", alle.map(function (t) { return x(t) + "," + y(kurve[t]); }).join(" "));
     el("k-punkt").setAttribute("cx", x(lt));
     el("k-punkt").setAttribute("cy", y(summe));
-    var pro = Math.round((summe / ueblich(lt, 1) - 1) * 100);
+    var soll = ueblich(lt, 1), pro = Math.round((summe / soll - 1) * 100);
     el("k-regentext").textContent = "Bis " + tg(ende) + " sind " + zahl(summe, 0) + " mm gefallen, " +
-      (pro === 0 ? "genau so viel wie üblich" : Math.abs(pro) + " % " + (pro > 0 ? "mehr" : "weniger") + " als üblich") + ".";
+      (lt < 60 ? "üblich sind bis dahin " + zahl(soll, 0) + " mm" : pro === 0 ? "genau so viel wie üblich" : Math.abs(pro) + " % " + (pro > 0 ? "mehr" : "weniger") + " als üblich") + ".";
     document.querySelectorAll(".treffer").forEach(function (r, i) {
       var v = D.verlauf[i][0], tag = v - lt < 7 ? Math.min(v, lt) : v, wert = null;
       if (tag <= lt) { wert = 0; alle.forEach(function (t) { if (t <= tag) wert = kurve[t]; }); }
       var text = tg(Date.UTC(2025, 0, tag)) + ": " + (wert === null ? "" : S.jahr + " " + zahl(wert, 0) + " mm, ") +
-        D.namen[1] + " " + zahl(ueblich(tag, 1), 0) + " mm, " + D.namen[0] + " " + zahl(ueblich(tag, 2), 0) + " mm";
+        (D.verlauf[0].length > 2 ? D.voll + " " + zahl(ueblich(tag, 2), 0) + " mm, " : "") +
+        D.mittel + " " + zahl(ueblich(tag, 1), 0) + " mm";
       r.dataset.t = text;
       r.setAttribute("aria-label", text);
     });
@@ -107,10 +100,9 @@
 
   function laden() {
     var heute = Date.parse(new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" }) + "T00:00Z");
-    // In den ersten zwei Wochen gilt noch das alte Jahr, wie beim Bauen der Seite.
-    if (iso(heute - 16 * TAG).slice(0, 4) !== S.jahr) return;
-    var ende = Math.min(heute, Date.UTC(Number(S.jahr), 11, 31));
-    hole("klima-v2-1d?parameters=tl_mittel,tlmax,tlmin,rr&station_ids=" + S.klima + "&start=" + S.jahr + "-01-01&end=" + iso(ende)).then(function (a) {
+    // Zu Neujahr stimmt das Jahr erst, wenn die Seite neu gebaut ist.
+    if (iso(heute).slice(0, 4) !== S.jahr) return;
+    hole("klima-v2-1d?parameters=tl_mittel,tlmax,tlmin,rr&station_ids=" + S.klima + "&start=" + S.jahr + "-01-01&end=" + iso(heute)).then(function (a) {
       var p = a.features[0].properties.parameters;
       return auffuellen(a.timestamps.map(function (z, i) {
         return { d: Date.parse(z.slice(0, 10) + "T00:00Z"), mit: p.tl_mittel.data[i], max: p.tlmax.data[i], min: p.tlmin.data[i], rr: p.rr.data[i] };

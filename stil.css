@@ -73,7 +73,8 @@ footer p:last-child a{margin-right:1.2rem}
 .dia .wert-info{min-height:1.6em;margin:.1rem 0 0;font-weight:600;font-variant-numeric:tabular-nums}
 .legende{display:flex;gap:1.5rem;margin:.3rem 0 .5rem!important}
 .legende i,.hinweis i{display:inline-block;width:1.4rem;height:3px;vertical-align:middle;margin-right:.5rem;background:#1f7fb0}
-.legende .l-neu{background:#c2571a}
+.legende .l-neu{background:var(--ybbs);height:4px}
+.legende .l-voll{background:#c2571a}
 .hinweis{font-size:.95rem;color:var(--grau)}
 .rekorde small{display:block;font-weight:400;font-size:.95rem;color:var(--grau);text-align:right}
 @media(max-width:46rem){.dia text{font-size:20px}.dia .marke-t{font-size:20px}}
@@ -81,12 +82,11 @@ footer p:last-child a{margin-right:1.2rem}
 .klima h3{font-size:1.05rem;margin:1.6rem 0 .3rem}
 .klima>h2{margin-top:3rem}
 .klima>h1+h2{margin-top:0}
-.heuer{stroke:#c2571a}
-.dia .heuer{stroke-width:2.5}
-.punkt{fill:#c2571a;stroke:var(--nebel);stroke-width:2}
-.m-frueh{stroke:#7d8f91}
+.heuer{stroke:var(--ybbs)}
+.m-voll{stroke:#c2571a}
+.dia .heuer{stroke-width:3.5}
+.punkt{fill:var(--ybbs);stroke:var(--nebel);stroke-width:2}
 .legende{flex-wrap:wrap;gap:.2rem 1.5rem!important}
-.legende .l-frueh{background:#7d8f91}
 .null{stroke:var(--grau)}
 .kurz{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(3,1fr);border:solid var(--linie);border-width:1px 0}
 .kurz li{padding:.75rem .5rem;text-align:center;min-width:0}
@@ -114,3 +114,13 @@ footer p:last-child a{margin-right:1.2rem}
 .b-frueh{background:#7d8f91}
 .b-neu{background:#1f7fb0}
 .b-jetzt{background:#c2571a}
+.b-bisher{background:var(--ybbs)}
+.paar div[data-w="0"] i{min-width:0}
+.rueck{list-style:none;margin:.8rem 0 1rem;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.rueck li{border-top:3px solid #c2571a;padding-top:.6rem}
+.rueck strong{display:block;font-size:2rem;line-height:1.2}
+.rueck span{font-weight:600}
+.rueck p{margin:.3rem 0 0}
+@media(max-width:40rem){.rueck{grid-template-columns:1fr;gap:1.2rem}}
+.dia .m-alt{stroke-width:2;stroke-dasharray:7 5}
+.legende .l-alt{background:repeating-linear-gradient(90deg,#1f7fb0 0 6px,transparent 6px 9px)}

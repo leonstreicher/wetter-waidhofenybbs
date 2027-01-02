@@ -120,9 +120,9 @@ def frueher(tage):
     return erg
 
 
-def laufendes_jahr(heute):
-    """Tageswerte des laufenden Jahres für die Klimaseite, in den ersten zwei Wochen noch das alte Jahr."""
-    j = (heute - timedelta(days=16)).year
+def laufendes_jahr(heute, j=None):
+    """Tageswerte eines Jahres für die Klimaseite, ohne Angabe das laufende."""
+    j = j or heute.year
     try:
         t, w = hole("station/historical/klima-v2-1d", parameters="tl_mittel,tlmax,tlmin,rr",
                     station_ids=K["station_klima"], start=f"{j}-01-01", end=min(heute, date(j, 12, 31)).isoformat())
@@ -435,7 +435,7 @@ def main():
         schreib(f"{p.stem}.html", rahmen(kopf["titel"], f'<article><h1>{esc(kopf["titel"])}</h1>{markdown.markdown(text)}</article>'))
     if KLIMALINK:
         import klimaseite
-        schreib("klima.html", rahmen("Klima", klimaseite.seite(laufendes_jahr(heute), K.get("station_live", "11071"), K["station_klima"]), datei="klima.html",
+        schreib("klima.html", rahmen("Klima", klimaseite.seite(laufendes_jahr(heute), K.get("station_live", "11071"), K["station_klima"], lambda j: laufendes_jahr(heute, j)), datei="klima.html",
                                      text="Wie sich das Klima in Waidhofen an der Ybbs verändert hat"))
     schreib("feed.xml", feed(bs))
     for n in ("stil.css", "live.js", "klima.js", "symbol.png", "teilen.png"):
